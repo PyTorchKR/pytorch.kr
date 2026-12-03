@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="990" viewBox="0 22 1160 990" font-family="Inter, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="ah-e34948" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#e34948"/></marker>
+<marker id="ah-2a78d6" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2a78d6"/></marker>
+</defs>
+<rect width="1160" height="1100" fill="#fcfcfb"/>
+<text x="24" y="56" font-size="12.5" fill="#52514e">z = residual + layer_norm(x); out = z * sigmoid(layer_norm(z)), M=1024 N=6144 fp16, one CTA per row, R0_BLOCK=4096 (2 chunks per phase), 8 warps</text>
+<g><title>Welford over x -&gt; mean1, var1</title>
+<line x1="170" y1="100" x2="296" y2="100" stroke="#8a8984" stroke-width="1.5"/>
+<line x1="170" y1="96" x2="170" y2="104" stroke="#8a8984" stroke-width="1.5"/>
+<line x1="296" y1="96" x2="296" y2="104" stroke="#8a8984" stroke-width="1.5"/>
+<text x="233.0" y="90" font-size="12" fill="#52514e" text-anchor="middle">Phase 1: reduce x</text>
+</g>
+<g><title>z = residual + LN(x); Welford over z -&gt; mean2, var2</title>
+<line x1="346" y1="100" x2="472" y2="100" stroke="#8a8984" stroke-width="1.5"/>
+<line x1="346" y1="96" x2="346" y2="104" stroke="#8a8984" stroke-width="1.5"/>
+<line x1="472" y1="96" x2="472" y2="104" stroke="#8a8984" stroke-width="1.5"/>
+<text x="409.0" y="90" font-size="12" fill="#52514e" text-anchor="middle">Phase 2: build z, reduce z</text>
+</g>
+<g><title>out = z * sigmoid(LN(z)); needs mean2/var2, so it starts after the phase-2 reduction</title>
+<line x1="540" y1="100" x2="666" y2="100" stroke="#8a8984" stroke-width="1.5"/>
+<line x1="540" y1="96" x2="540" y2="104" stroke="#8a8984" stroke-width="1.5"/>
+<line x1="666" y1="96" x2="666" y2="104" stroke="#8a8984" stroke-width="1.5"/>
+<text x="603.0" y="90" font-size="12" fill="#52514e" text-anchor="middle">Phase 3: consume z</text>
+</g>
+<line x1="502" y1="112" x2="502" y2="430" stroke="#e4e3df" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="502" y="446" font-size="11" fill="#8a8984" text-anchor="middle">phase-2 reduction completes</text>
+<text x="24" y="165" font-size="14" fill="#0b0b0b" font-weight="600">Baseline</text>
+<text x="24" y="182" font-size="12" fill="#52514e">looped triton_red</text>
+<g><title>Phase 1 chunk 0: load x, Welford -&gt; mean1, var1</title><rect x="170" y="150" width="60" height="34" rx="4" fill="#c9c8c2"/>
+<text x="200" y="171" font-size="11" fill="#52514e" text-anchor="middle">x[0]</text>
+</g>
+<g><title>Phase 1 chunk 1: load x, Welford -&gt; mean1, var1</title><rect x="236" y="150" width="60" height="34" rx="4" fill="#c9c8c2"/>
+<text x="266" y="171" font-size="11" fill="#52514e" text-anchor="middle">x[1]</text>
+</g>
+<g><title>Phase 2 chunk 0: z = residual + LN(x); Welford over z</title><rect x="346" y="150" width="60" height="34" rx="4" fill="#c9c8c2"/>
+<text x="376" y="171" font-size="11" fill="#52514e" text-anchor="middle">z[0]</text>
+</g>
+<g><title>Phase 2 chunk 1: z = residual + LN(x); Welford over z</title><rect x="412" y="150" width="60" height="34" rx="4" fill="#c9c8c2"/>
+<text x="442" y="171" font-size="11" fill="#52514e" text-anchor="middle">z[1]</text>
+</g>
+<g><title>Phase 3 chunk 0: out = z * sigmoid(LN(z)), store out</title><rect x="540" y="150" width="60" height="34" rx="4" fill="#c9c8c2"/>
+<text x="570" y="171" font-size="11" fill="#52514e" text-anchor="middle">out[0]</text>
+</g>
+<g><title>Phase 3 chunk 1: out = z * sigmoid(LN(z)), store out</title><rect x="606" y="150" width="60" height="34" rx="4" fill="#c9c8c2"/>
+<text x="636" y="171" font-size="11" fill="#52514e" text-anchor="middle">out[1]</text>
+</g>
+<g><title>Inductor stores z to in_out_ptr0 (the output buffer) and reloads it in phase 3</title><rect x="346" y="216" width="320" height="30" rx="4" fill="#fdecec" stroke="#e34948" stroke-width="1.5"/>
+<text x="506.0" y="228.5" font-size="11" fill="#0b0b0b" text-anchor="middle">HBM / L2: z, 1024 x 6144 fp16 = 12 MiB</text>
+<text x="506.0" y="241" font-size="11" fill="#0b0b0b" text-anchor="middle">(scratch in output buffer)</text>
+</g>
+<g><title>store z[0]</title><line x1="376" y1="186" x2="376" y2="212" stroke="#e34948" stroke-width="2.5" marker-end="url(#ah-e34948)"/></g>
+<g><title>store z[1]</title><line x1="442" y1="186" x2="442" y2="212" stroke="#e34948" stroke-width="2.5" marker-end="url(#ah-e34948)"/></g>
+<g><title>load z[0]</title><line x1="570" y1="214" x2="570" y2="190" stroke="#e34948" stroke-width="2.5" marker-end="url(#ah-e34948)"/></g>
+<g><title>load z[1]</title><line x1="636" y1="214" x2="636" y2="190" stroke="#e34948" stroke-width="2.5" marker-end="url(#ah-e34948)"/></g>
+<g><title>tl.debug_barrier() before and after each z reload</title><rect x="531" y="146" width="4" height="42" rx="1" fill="#6250d6"/></g>
+<g><title>tl.debug_barrier() before and after each z reload</title><rect x="605" y="146" width="4" height="42" rx="1" fill="#6250d6"/></g>
+<g><title>tl.debug_barrier() before and after each z reload</title><rect x="597" y="146" width="4" height="42" rx="1" fill="#6250d6"/></g>
+<g><title>tl.debug_barrier() before and after each z reload</title><rect x="671" y="146" width="4" height="42" rx="1" fill="#6250d6"/></g>
+<text x="24" y="315" font-size="14" fill="#0b0b0b" font-weight="600">SMEM retention</text>
+<text x="24" y="332" font-size="12" fill="#52514e">TLX candidate</text>
+<g><title>Phase 1 chunk 0: load x, Welford -&gt; mean1, var1</title><rect x="170" y="300" width="60" height="34" rx="4" fill="#c9c8c2"/>
+<text x="200" y="321" font-size="11" fill="#52514e" text-anchor="middle">x[0]</text>
+</g>
+<g><title>Phase 1 chunk 1: load x, Welford -&gt; mean1, var1</title><rect x="236" y="300" width="60" height="34" rx="4" fill="#c9c8c2"/>
+<text x="266" y="321" font-size="11" fill="#52514e" text-anchor="middle">x[1]</text>
+</g>
+<g><title>Phase 2 chunk 0: z = residual + LN(x); Welford over z</title><rect x="346" y="300" width="60" height="34" rx="4" fill="#c9c8c2"/>
+<text x="376" y="321" font-size="11" fill="#52514e" text-anchor="middle">z[0]</text>
+</g>
+<g><title>Phase 2 chunk 1: z = residual + LN(x); Welford over z</title><rect x="412" y="300" width="60" height="34" rx="4" fill="#c9c8c2"/>
+<text x="442" y="321" font-size="11" fill="#52514e" text-anchor="middle">z[1]</text>
+</g>
+<g><title>Phase 3 chunk 0: out = z * sigmoid(LN(z)), store out</title><rect x="540" y="300" width="60" height="34" rx="4" fill="#c9c8c2"/>
+<text x="570" y="321" font-size="11" fill="#52514e" text-anchor="middle">out[0]</text>
+</g>
+<g><title>Phase 3 chunk 1: out = z * sigmoid(LN(z)), store out</title><rect x="606" y="300" width="60" height="34" rx="4" fill="#c9c8c2"/>
+<text x="636" y="321" font-size="11" fill="#52514e" text-anchor="middle">out[1]</text>
+</g>
+<g><title>tlx.local_alloc tile, padded to a power of two; sm90 budget 32 KiB</title><rect x="346" y="366" width="320" height="30" rx="4" fill="#e3eefb" stroke="#2a78d6" stroke-width="1.5"/>
+<text x="506.0" y="385" font-size="11.5" fill="#0b0b0b" text-anchor="middle">SMEM tile (1, 8192) fp16 = 16 KiB per CTA, on-SM</text>
+</g>
+<g><title>store z[0]</title><line x1="376" y1="336" x2="376" y2="362" stroke="#2a78d6" stroke-width="2.5" marker-end="url(#ah-2a78d6)"/></g>
+<g><title>store z[1]</title><line x1="442" y1="336" x2="442" y2="362" stroke="#2a78d6" stroke-width="2.5" marker-end="url(#ah-2a78d6)"/></g>
+<g><title>load z[0]</title><line x1="570" y1="364" x2="570" y2="340" stroke="#2a78d6" stroke-width="2.5" marker-end="url(#ah-2a78d6)"/></g>
+<g><title>load z[1]</title><line x1="636" y1="364" x2="636" y2="340" stroke="#2a78d6" stroke-width="2.5" marker-end="url(#ah-2a78d6)"/></g>
+<g><title>One tl.debug_barrier(): every thread's z[i] is in SMEM before phase 3 reads it</title><rect x="500" y="292" width="4" height="50" rx="1" fill="#6250d6"/></g>
+<circle cx="332" cy="233" r="9" fill="#e34948"/>
+<text x="332" y="237" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">A</text>
+<circle cx="682" cy="205" r="9" fill="#e34948"/>
+<text x="682" y="209" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">B</text>
+<circle cx="332" cy="381" r="9" fill="#2a78d6"/>
+<text x="332" y="385" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<circle cx="488" cy="355" r="9" fill="#2a78d6"/>
+<text x="488" y="359" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<circle cx="502" cy="282" r="9" fill="#2a78d6"/>
+<text x="502" y="286" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<text x="760" y="166" font-size="12" fill="#52514e">z traffic off the SM</text>
+<text x="760" y="188" font-size="15" fill="#0b0b0b" font-weight="600">12 MiB write + 12 MiB read</text>
+<text x="760" y="210" font-size="12" fill="#52514e">kernel time: 48.6 (MultiKernel timing)</text>
+<text x="760" y="316" font-size="12" fill="#52514e">z traffic off the SM</text>
+<text x="760" y="338" font-size="15" fill="#0b0b0b" font-weight="600">0 B</text>
+<text x="760" y="360" font-size="12" fill="#52514e">kernel time: 36.5, 1.33x vs looped</text>
+<text x="24" y="486" font-size="15" fill="#0b0b0b" font-weight="600">Inductor output code: only where z lives changes</text>
+<text x="24" y="514" font-size="12.5" fill="#52514e" font-weight="600">Baseline: generated Triton (excerpt)</text>
+<text x="596" y="514" font-size="12.5" fill="#52514e" font-weight="600">SMEM retention: generated Triton (excerpt)</text>
+<rect x="24" y="528" width="540" height="340" rx="6" fill="#f4f3f0"/>
+<text x="38" y="549" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve"></text>
+<text x="38" y="567" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve"></text>
+<text x="38" y="585" font-size="11.5" fill="#8a8984" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve"># phase 1: Welford over x -&gt; mean1, var1</text>
+<text x="38" y="603" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">for r0_offset in tl.range(0, r0_numel, R0_BLOCK):</text>
+<text x="38" y="621" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    tmp26 = tmp9 + tmp25</text>
+<text x="38" y="639" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    ... = triton_helpers.welford_reduce(tmp28, ...)</text>
+<rect x="24" y="644" width="540" height="18" fill="#fdecec"/><rect x="24" y="644" width="3" height="18" fill="#e34948"/>
+<circle cx="548" cy="653" r="9" fill="#e34948"/>
+<text x="548" y="657" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">A</text>
+<text x="38" y="657" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    tl.store(in_out_ptr0 + (r0_1 + 6144*x0), tmp26, ...)</text>
+<text x="38" y="675" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve"></text>
+<text x="38" y="693" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve"></text>
+<text x="38" y="711" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">tmp30, tmp31, tmp32 = triton_helpers.welford(...)</text>
+<text x="38" y="729" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve"></text>
+<text x="38" y="747" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">for r0_offset in tl.range(0, r0_numel, R0_BLOCK):</text>
+<rect x="24" y="752" width="540" height="18" fill="#fdecec"/><rect x="24" y="752" width="3" height="18" fill="#e34948"/>
+<circle cx="548" cy="761" r="9" fill="#e34948"/>
+<text x="548" y="765" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">B</text>
+<text x="38" y="765" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    tl.debug_barrier()</text>
+<rect x="24" y="770" width="540" height="18" fill="#fdecec"/><rect x="24" y="770" width="3" height="18" fill="#e34948"/>
+<text x="38" y="783" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    tmp35 = tl.load(in_out_ptr0 + (r0_1 + 6144*x0), ...)</text>
+<rect x="24" y="788" width="540" height="18" fill="#fdecec"/><rect x="24" y="788" width="3" height="18" fill="#e34948"/>
+<text x="38" y="801" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    tl.debug_barrier()</text>
+<text x="38" y="819" font-size="11.5" fill="#8a8984" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    # layer_norm(z), sigmoid</text>
+<text x="38" y="837" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    tmp52 = tmp35 * tmp51</text>
+<text x="38" y="855" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    tl.store(in_out_ptr0 + (r0_1 + 6144*x0), tmp52, ...)</text>
+<rect x="596" y="528" width="540" height="340" rx="6" fill="#f4f3f0"/>
+<rect x="596" y="536" width="540" height="18" fill="#e3eefb"/><rect x="596" y="536" width="3" height="18" fill="#2a78d6"/>
+<circle cx="1120" cy="545" r="9" fill="#2a78d6"/>
+<text x="1120" y="549" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<text x="610" y="549" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">tlx_local_0_storage = tlx.local_alloc((1, 8192,), tl.float16, 1)</text>
+<rect x="596" y="554" width="540" height="18" fill="#e3eefb"/><rect x="596" y="554" width="3" height="18" fill="#2a78d6"/>
+<text x="610" y="567" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">tlx_local_0 = tlx.local_view(tlx_local_0_storage, 0)</text>
+<text x="610" y="585" font-size="11.5" fill="#8a8984" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve"># phase 1: Welford over x -&gt; mean1, var1</text>
+<text x="610" y="603" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">for r0_offset in tl.range(0, r0_numel, R0_BLOCK):</text>
+<text x="610" y="621" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    tmp26 = tmp9 + tmp25</text>
+<text x="610" y="639" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    ... = triton_helpers.welford_reduce(tmp28, ...)</text>
+<rect x="596" y="644" width="540" height="18" fill="#e3eefb"/><rect x="596" y="644" width="3" height="18" fill="#2a78d6"/>
+<circle cx="1120" cy="653" r="9" fill="#2a78d6"/>
+<text x="1120" y="657" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<text x="610" y="657" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    tlx.local_store(</text>
+<rect x="596" y="662" width="540" height="18" fill="#e3eefb"/><rect x="596" y="662" width="3" height="18" fill="#2a78d6"/>
+<text x="610" y="675" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">        tlx.local_slice(tlx_local_0, [0, r0_offset], [1, R0_BLOCK]),</text>
+<rect x="596" y="680" width="540" height="18" fill="#e3eefb"/><rect x="596" y="680" width="3" height="18" fill="#2a78d6"/>
+<text x="610" y="693" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">        tmp26.to(tl.float16))</text>
+<text x="610" y="711" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">tmp30, tmp31, tmp32 = triton_helpers.welford(...)</text>
+<rect x="596" y="716" width="540" height="18" fill="#e3eefb"/><rect x="596" y="716" width="3" height="18" fill="#2a78d6"/>
+<circle cx="1120" cy="725" r="9" fill="#2a78d6"/>
+<text x="1120" y="729" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<text x="610" y="729" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">tl.debug_barrier()</text>
+<text x="610" y="747" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">for r0_offset in tl.range(0, r0_numel, R0_BLOCK):</text>
+<rect x="596" y="752" width="540" height="18" fill="#e3eefb"/><rect x="596" y="752" width="3" height="18" fill="#2a78d6"/>
+<text x="610" y="765" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    tmp35 = tlx.local_load(</text>
+<rect x="596" y="770" width="540" height="18" fill="#e3eefb"/><rect x="596" y="770" width="3" height="18" fill="#2a78d6"/>
+<text x="610" y="783" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">        tlx.local_slice(tlx_local_0, [0, r0_offset], [1, R0_BLOCK]),</text>
+<rect x="596" y="788" width="540" height="18" fill="#e3eefb"/><rect x="596" y="788" width="3" height="18" fill="#2a78d6"/>
+<text x="610" y="801" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">        relaxed=True).to(tl.float32)</text>
+<text x="610" y="819" font-size="11.5" fill="#8a8984" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    # layer_norm(z), sigmoid</text>
+<text x="610" y="837" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    tmp52 = tmp35 * tmp51</text>
+<text x="610" y="855" font-size="11.5" fill="#0b0b0b" font-family="JetBrains Mono, Menlo, Consolas, monospace" xml:space="preserve">    tl.store(in_out_ptr0 + (r0_1 + 6144*x0), tmp52, ...)</text>
+<circle cx="33" cy="894" r="9" fill="#e34948"/>
+<text x="33" y="898" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">A</text>
+<text x="50" y="898" font-size="12" fill="#0b0b0b">Baseline: phase 2 stores z to global memory. Inductor reuses the output buffer in_out_ptr0 as scratch.</text>
+<circle cx="33" cy="916" r="9" fill="#e34948"/>
+<text x="33" y="920" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">B</text>
+<text x="50" y="920" font-size="12" fill="#0b0b0b">Phase 3 reloads z from global memory, with barriers around each reload of the in-place buffer.</text>
+<circle cx="33" cy="938" r="9" fill="#2a78d6"/>
+<text x="33" y="942" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<text x="50" y="942" font-size="12" fill="#0b0b0b">TorchTLX allocates a CTA-local SMEM tile per retained value: (1, 8192) fp16 = 16 KiB, padded to a power of two.</text>
+<circle cx="33" cy="960" r="9" fill="#2a78d6"/>
+<text x="33" y="964" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<text x="50" y="964" font-size="12" fill="#0b0b0b">Phase 2 writes each z chunk into its slice of the tile instead of global memory.</text>
+<circle cx="33" cy="982" r="9" fill="#2a78d6"/>
+<text x="33" y="986" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<text x="50" y="986" font-size="12" fill="#0b0b0b">One CTA barrier after the phase-2 reduction, then phase 3 reads z from SMEM. The rest of the kernel is the same.</text>
+</svg>

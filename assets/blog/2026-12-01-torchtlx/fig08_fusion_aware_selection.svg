@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 22 1200 640" font-family="Inter, Helvetica, Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a8984"/></marker><marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2a78d6"/></marker></defs>
+<rect width="1200" height="676" fill="#fcfcfb"/>
+<text x="24" y="56" font-size="12.5" font-weight="400" fill="#52514e" text-anchor="start">Enabling fusion is step one. TorchTLX also checks that a fused choice is profitable and that it keeps every live tensor materialized.</text>
+<text x="24" y="100" font-size="14" font-weight="600" fill="#0b0b0b" text-anchor="start">1. Fusion-aware selection</text>
+<text x="24" y="120" font-size="12" font-weight="600" fill="#52514e" text-anchor="start">MI300, allow mode, no max_autotune  ·  #4245</text>
+<text x="24" y="142" font-size="11.5" font-weight="400" fill="#52514e" text-anchor="start">A TLX GEMM may lose to hipBLASLt alone,</text>
+<text x="24" y="159" font-size="11.5" font-weight="400" fill="#52514e" text-anchor="start">but win once the epilogue fuses into it.</text>
+<text x="24" y="176" font-size="11.5" font-weight="400" fill="#52514e" text-anchor="start">The scheduler times fused TLX against the</text>
+<text x="24" y="193" font-size="11.5" font-weight="400" fill="#52514e" text-anchor="start">unfused best: vendor GEMM + separate epilogue.</text>
+<text x="340" y="100" font-size="12.5" font-weight="600" fill="#0b0b0b" text-anchor="start">Production DCN workload, K=256 (bar length = runtime)</text>
+<text x="340" y="136" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="start">Unfused hipBLASLt</text>
+<text x="340" y="151" font-size="11" font-weight="400" fill="#52514e" text-anchor="start">previous pick</text>
+<g><title>Vendor GEMM kernel</title><rect x="500" y="124" width="342.85714285714283" height="32" rx="4" fill="#d6d5cf"/></g>
+<text x="510" y="144.0" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="start">hipBLASLt GEMM</text>
+<g><title>Separate epilogue kernel</title><rect x="844.8571428571429" y="124" width="135.14285714285717" height="32" rx="4" fill="#e9e8e4"/></g>
+<text x="854.8571428571429" y="144.0" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="start">epilogue</text>
+<text x="992.0" y="145" font-size="13" font-weight="700" fill="#0b0b0b" text-anchor="start">1.00x</text>
+<text x="340" y="186" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="start">Fused TLX</text>
+<text x="340" y="201" font-size="11" font-weight="400" fill="#52514e" text-anchor="start">fusion-aware pick</text>
+<g><title>One kernel: TLX GEMM with the epilogue fused. 1.33x vs the unfused pick</title><rect x="500" y="174" width="360.90225563909775" height="32" rx="4" fill="#2a78d6"/></g>
+<text x="510" y="194.0" font-size="11.5" font-weight="400" fill="#ffffff" text-anchor="start">TLX GEMM + fused epilogue</text>
+<text x="872.9022556390978" y="195" font-size="13" font-weight="700" fill="#0b0b0b" text-anchor="start">1.33x</text>
+<text x="340" y="232" font-size="11" font-weight="400" fill="#52514e" text-anchor="start">Totals are to scale (1.33x). The GEMM/epilogue split in the unfused bar is illustrative.</text>
+<line x1="24" y1="252" x2="1176" y2="252" stroke="#e4e3df"/>
+<text x="24" y="286" font-size="14" font-weight="600" fill="#0b0b0b" text-anchor="start">2. Warm-cache guard, unfused GEMMs only</text>
+<text x="24" y="306" font-size="12" font-weight="600" fill="#52514e" text-anchor="start">MI300  ·  #4627</text>
+<text x="24" y="328" font-size="11.5" font-weight="400" fill="#52514e" text-anchor="start">Cold, isolated autotuning can misrank close</text>
+<text x="24" y="345" font-size="11.5" font-weight="400" fill="#52514e" text-anchor="start">candidates. The two finalists are re-timed</text>
+<text x="24" y="362" font-size="11.5" font-weight="400" fill="#52514e" text-anchor="start">warm and back to back. TLX must be &gt;= 3%</text>
+<text x="24" y="379" font-size="11.5" font-weight="400" fill="#52514e" text-anchor="start">faster, else the vendor GEMM is kept.</text>
+<g><title>Inductor autotune: each candidate timed alone</title><rect x="340" y="288" width="140" height="50" rx="6" fill="#e9e8e4"/>
+<text x="410.0" y="310.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">Autotune</text>
+<text x="410.0" y="325.0" font-size="11" font-weight="400" fill="#52514e" text-anchor="middle">each alone, cold cache</text>
+</g>
+<path d="M480,313.0 L500,313.0" stroke="#8a8984" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<g><title>Leading TLX template and the best vendor GEMM</title><rect x="502" y="288" width="150" height="50" rx="6" fill="#e9e8e4"/>
+<text x="577.0" y="310.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">Finalists</text>
+<text x="577.0" y="325.0" font-size="11" font-weight="400" fill="#52514e" text-anchor="middle">best TLX vs hipBLASLt</text>
+</g>
+<path d="M652,313.0 L672,313.0" stroke="#8a8984" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<g><title>Both finalists timed warm and back to back, median of 7 rounds of 10 calls</title><rect x="674" y="288" width="190" height="50" rx="6" fill="#e9e8e4"/>
+<text x="769.0" y="310.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">Warm re-time</text>
+<text x="769.0" y="325.0" font-size="11" font-weight="400" fill="#52514e" text-anchor="middle">interleaved, 10 calls x 7 rounds</text>
+</g>
+<path d="M864,313.0 L884,313.0" stroke="#8a8984" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<g><title>Keep TLX only with at least a 3% steady-state speedup</title><rect x="886" y="288" width="150" height="50" rx="6" fill="#e3eefb" stroke="#2a78d6" stroke-width="1.5"/>
+<text x="961.0" y="317.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">TLX &gt;= 1.03x faster?</text>
+</g>
+<g><title>TLX template selected</title><rect x="1066" y="274" width="110" height="30" rx="6" fill="#e3eefb" stroke="#2a78d6" stroke-width="1.5"/>
+<text x="1121.0" y="293.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">yes: TLX</text>
+</g>
+<g><title>Vendor GEMM kept</title><rect x="1066" y="322" width="110" height="30" rx="6" fill="#fcfcfb" stroke="#8a8984" stroke-width="1.5"/>
+<text x="1121.0" y="341.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">no: hipBLASLt</text>
+</g>
+<path d="M1036,313.0 L1064,289" stroke="#2a78d6" stroke-width="1.5" fill="none" marker-end="url(#arrA)"/>
+<path d="M1036,313.0 L1064,337" stroke="#8a8984" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<text x="340" y="372" font-size="12.5" font-weight="600" fill="#0b0b0b" text-anchor="start">Why only unfused: a global margin would also gate fused picks (DCN fusion speedup)</text>
+<text x="340" y="400" font-size="12" font-weight="400" fill="#0b0b0b" text-anchor="start">Guard on unfused GEMMs only</text>
+<g><title>Measured DCN fusion win with the scoped guard</title><rect x="560" y="384" width="294.0" height="22" rx="4" fill="#2a78d6"/></g>
+<text x="864.0" y="400" font-size="12.5" font-weight="700" fill="#0b0b0b" text-anchor="start">1.47x</text>
+<text x="340" y="430" font-size="12" font-weight="400" fill="#0b0b0b" text-anchor="start">Global 3% margin</text>
+<g><title>Same DCN case if the margin also applied to fused picks</title><rect x="560" y="414" width="210.0" height="22" rx="4" fill="#d6d5cf"/></g>
+<text x="780.0" y="430" font-size="12.5" font-weight="700" fill="#0b0b0b" text-anchor="start">1.05x</text>
+<line x1="760.0" y1="378" x2="760.0" y2="442" stroke="#52514e" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="760.0" y="454" font-size="10.5" font-weight="400" fill="#52514e" text-anchor="middle">1.0x</text>
+<line x1="24" y1="468" x2="1176" y2="468" stroke="#e4e3df"/>
+<text x="24" y="502" font-size="14" font-weight="600" fill="#0b0b0b" text-anchor="start">3. Lifetime-safe fusion</text>
+<text x="24" y="522" font-size="12" font-weight="600" fill="#52514e" text-anchor="start">Blackwell / Hopper warp-specialized GEMMs  ·  #4250</text>
+<text x="24" y="544" font-size="11.5" font-weight="400" fill="#52514e" text-anchor="start">The async TMA store path writes only the</text>
+<text x="24" y="561" font-size="11.5" font-weight="400" fill="#52514e" text-anchor="start">fused group's final output. If an intermediate</text>
+<text x="24" y="578" font-size="11.5" font-weight="400" fill="#52514e" text-anchor="start">is still used outside the group, TorchTLX</text>
+<text x="24" y="595" font-size="11.5" font-weight="400" fill="#52514e" text-anchor="start">rejects the fusion: a missed fusion, never</text>
+<text x="24" y="612" font-size="11.5" font-weight="400" fill="#52514e" text-anchor="start">wrong code.</text>
+<text x="340" y="502" font-size="12.5" font-weight="600" fill="#0b0b0b" text-anchor="start">Proposed fusion</text>
+<rect x="334" y="508" width="360" height="60" rx="8" fill="none" stroke="#8a8984" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="694" y="504" font-size="10.5" font-weight="400" fill="#52514e" text-anchor="end">fused group</text>
+<g><title>Warp-specialized TLX GEMM, async TMA store epilogue</title><rect x="340" y="518" width="110" height="40" rx="6" fill="#e9e8e4"/>
+<text x="395.0" y="535.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">WS GEMM</text>
+<text x="395.0" y="550.0" font-size="11" font-weight="400" fill="#52514e" text-anchor="middle">TMA store</text>
+</g>
+<path d="M450,538.0 L472,538.0" stroke="#8a8984" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<g><title>Intermediate T: kept in registers, never written</title><rect x="474" y="522" width="56" height="32" rx="6" fill="#fcfcfb" stroke="#8a8984" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="502.0" y="542.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">T</text>
+</g>
+<path d="M530,538.0 L552,538.0" stroke="#8a8984" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<g><title>Epilogue pointwise op</title><rect x="554" y="518" width="130" height="40" rx="6" fill="#e9e8e4"/>
+<text x="619.0" y="542.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">pointwise</text>
+</g>
+<path d="M684,538.0 L712,538.0" stroke="#8a8984" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<g><title>Final output: written by the TMA store</title><rect x="714" y="522" width="50" height="32" rx="6" fill="#fcfcfb" stroke="#8a8984" stroke-width="1.5"/>
+<text x="739.0" y="542.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">out</text>
+</g>
+<path d="M502,554 L502,602" stroke="#8a8984" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+<g><title>T is also read outside the fused group, e.g. saved for backward</title><rect x="450" y="604" width="104" height="32" rx="6" fill="#fcfcfb" stroke="#8a8984" stroke-width="1.5"/>
+<text x="502.0" y="624.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">other user</text>
+</g>
+<g stroke="#0b0b0b" stroke-width="2"><line x1="496" y1="574" x2="508" y2="586"/><line x1="508" y1="574" x2="496" y2="586"/></g>
+<text x="566" y="618" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="start">T would never be written,</text>
+<text x="566" y="634" font-size="11.5" font-weight="400" fill="#0b0b0b" text-anchor="start">but this user still reads it.</text>
+<text x="850" y="502" font-size="12.5" font-weight="600" fill="#0b0b0b" text-anchor="start">TorchTLX: fusion rejected</text>
+<g><title>GEMM runs unfused and writes T</title><rect x="850" y="518" width="100" height="40" rx="6" fill="#e9e8e4"/>
+<text x="900.0" y="542.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">WS GEMM</text>
+</g>
+<path d="M950,538.0 L972,538.0" stroke="#2a78d6" stroke-width="1.5" fill="none" marker-end="url(#arrA)"/>
+<g><title>T is materialized</title><rect x="974" y="522" width="62" height="32" rx="6" fill="#e3eefb" stroke="#2a78d6" stroke-width="1.5"/>
+<text x="1005.0" y="535.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">T</text>
+<text x="1005.0" y="550.0" font-size="11" font-weight="400" fill="#52514e" text-anchor="middle">in HBM</text>
+</g>
+<path d="M1036,538.0 L1058,538.0" stroke="#8a8984" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<g><title>Epilogue runs as its own kernel</title><rect x="1060" y="518" width="116" height="40" rx="6" fill="#e9e8e4"/>
+<text x="1118.0" y="535.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">pointwise</text>
+<text x="1118.0" y="550.0" font-size="11" font-weight="400" fill="#52514e" text-anchor="middle">separate kernel</text>
+</g>
+<path d="M1005,554 L1005,602" stroke="#2a78d6" stroke-width="1.5" fill="none" marker-end="url(#arrA)"/>
+<g><title>Reads the materialized T</title><rect x="953" y="604" width="104" height="32" rx="6" fill="#fcfcfb" stroke="#8a8984" stroke-width="1.5"/>
+<text x="1005.0" y="624.0" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">other user</text>
+</g>
+</svg>
