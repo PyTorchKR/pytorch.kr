@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="784" viewBox="0 22 1160 784" font-family="Inter, Helvetica, Arial, sans-serif">
+<rect width="1160" height="806" fill="#fcfcfb"/>
+<text x="24" y="56" font-size="12.5" fill="#52514e">out = addmm(bias, a, w.t()) * (1 + y), M=1024 N=21568 K=256 bf16, warp-pipelined TLX template, BLOCK 64x64x64, NUM_BUFFERS=3</text>
+<g><title>Main loop: MFMA 1-4 (core.py:71)</title><line x1="170" y1="104" x2="291" y2="104" stroke="#8a8984" stroke-width="1.5"/><line x1="170" y1="100" x2="170" y2="108" stroke="#8a8984" stroke-width="1.5"/><line x1="291" y1="100" x2="291" y2="108" stroke="#8a8984" stroke-width="1.5"/><text x="230.5" y="94" font-size="12" text-anchor="middle" fill="#52514e">Main loop</text></g>
+<g><title>Last pipelined dot: MFMA 5-8 (core.py:94)</title><line x1="308" y1="104" x2="429" y2="104" stroke="#8a8984" stroke-width="1.5"/><line x1="308" y1="100" x2="308" y2="108" stroke="#8a8984" stroke-width="1.5"/><line x1="429" y1="100" x2="429" y2="108" stroke="#8a8984" stroke-width="1.5"/><text x="368.5" y="94" font-size="12" text-anchor="middle" fill="#52514e">Last pipelined dot</text></g>
+<g><title>Drain (NUM_BUFFERS-1 = 2 dots): MFMA 9-16 (core.py:119)</title><line x1="446" y1="104" x2="691" y2="104" stroke="#8a8984" stroke-width="1.5"/><line x1="446" y1="100" x2="446" y2="108" stroke="#8a8984" stroke-width="1.5"/><line x1="691" y1="100" x2="691" y2="108" stroke="#8a8984" stroke-width="1.5"/><text x="568.5" y="94" font-size="12" text-anchor="middle" fill="#52514e">Drain (NUM_BUFFERS-1 = 2 dots)</text></g>
+<g><title>K tail: MFMA 17-20 (core.py:140)</title><line x1="708" y1="104" x2="829" y2="104" stroke="#8a8984" stroke-width="1.5"/><line x1="708" y1="100" x2="708" y2="108" stroke="#8a8984" stroke-width="1.5"/><line x1="829" y1="100" x2="829" y2="108" stroke="#8a8984" stroke-width="1.5"/><text x="768.5" y="94" font-size="12" text-anchor="middle" fill="#52514e">K tail</text></g>
+<text x="913" y="94" font-size="12" text-anchor="middle" fill="#52514e">Epilogue</text>
+<line x1="845" y1="116" x2="845" y2="324" stroke="#e4e3df" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="24" y="165" font-size="14" font-weight="600" fill="#0b0b0b">Baseline</text>
+<text x="24" y="182" font-size="12" fill="#52514e">y load after drain</text>
+<rect x="170" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 1/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="201" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 2/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="232" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 3/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="263" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 4/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="308" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 5/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="339" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 6/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="370" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 7/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="401" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 8/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="446" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 9/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="477" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 10/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="508" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 11/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="539" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 12/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="570" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 13/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="601" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 14/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="632" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 15/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="663" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 16/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="708" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 17/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="739" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 18/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="770" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 19/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="801" y="150" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 20/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<g><title>bias load (s[12:15])</title><rect x="853" y="150" width="44" height="34" rx="4" fill="#fcfcfb" stroke="#8a8984" stroke-width="1.5"/><text x="875" y="171" font-size="11.5" text-anchor="middle" fill="#52514e">bias</text></g>
+<g><title>buffer_load_dwordx4 y (s[8:11]): issued after MFMA 20/20, nothing left to hide its latency</title><rect x="902" y="136" width="18" height="62" fill="transparent"/><line x1="911" y1="140" x2="911" y2="194" stroke="#2a78d6" stroke-width="3"/><circle cx="911" cy="140" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/><text x="911" y="130" font-size="12" font-weight="600" text-anchor="middle" fill="#0b0b0b">y load</text></g>
+<g><title>output store (s[0:3])</title><rect x="929" y="150" width="44" height="34" rx="4" fill="#fcfcfb" stroke="#8a8984" stroke-width="1.5"/><text x="951" y="171" font-size="11.5" text-anchor="middle" fill="#52514e">store</text></g>
+<text x="24" y="265" font-size="14" font-weight="600" fill="#0b0b0b">Pre-drain prefetch</text>
+<text x="24" y="282" font-size="12" fill="#52514e">y load inside drain</text>
+<rect x="170" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 1/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="201" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 2/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="232" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 3/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="263" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 4/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="308" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 5/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="339" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 6/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="370" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 7/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="401" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 8/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="446" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 9/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="477" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 10/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="508" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 11/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="539" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 12/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="570" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 13/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="601" y="250" width="28" height="34" rx="4" fill="#c9c8c2"><title>MFMA 14/20 (v_mfma_f32_16x16x32_bf16)</title></rect>
+<rect x="632" y="250" width="28" height="34" rx="4" fill="#9fc2ee"><title>MFMA 15/20 (v_mfma_f32_16x16x32_bf16), overlaps the in-flight y load</title></rect>
+<rect x="663" y="250" width="28" height="34" rx="4" fill="#9fc2ee"><title>MFMA 16/20 (v_mfma_f32_16x16x32_bf16), overlaps the in-flight y load</title></rect>
+<rect x="708" y="250" width="28" height="34" rx="4" fill="#9fc2ee"><title>MFMA 17/20 (v_mfma_f32_16x16x32_bf16), overlaps the in-flight y load</title></rect>
+<rect x="739" y="250" width="28" height="34" rx="4" fill="#9fc2ee"><title>MFMA 18/20 (v_mfma_f32_16x16x32_bf16), overlaps the in-flight y load</title></rect>
+<rect x="770" y="250" width="28" height="34" rx="4" fill="#9fc2ee"><title>MFMA 19/20 (v_mfma_f32_16x16x32_bf16), overlaps the in-flight y load</title></rect>
+<rect x="801" y="250" width="28" height="34" rx="4" fill="#9fc2ee"><title>MFMA 20/20 (v_mfma_f32_16x16x32_bf16), overlaps the in-flight y load</title></rect>
+<g><title>bias load (s[12:15])</title><rect x="853" y="250" width="44" height="34" rx="4" fill="#fcfcfb" stroke="#8a8984" stroke-width="1.5"/><text x="875" y="271" font-size="11.5" text-anchor="middle" fill="#52514e">bias</text></g>
+<g><title>output store (s[0:3])</title><rect x="905" y="250" width="44" height="34" rx="4" fill="#fcfcfb" stroke="#8a8984" stroke-width="1.5"/><text x="927" y="271" font-size="11.5" text-anchor="middle" fill="#52514e">store</text></g>
+<g><title>buffer_load_dwordx4 y (s[8:11]): issued after MFMA 14/20</title><rect x="621.5" y="236" width="18" height="62" fill="transparent"/><line x1="630.5" y1="240" x2="630.5" y2="294" stroke="#2a78d6" stroke-width="3"/><circle cx="630.5" cy="240" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/><text x="630.5" y="230" font-size="12" font-weight="600" text-anchor="middle" fill="#0b0b0b">y load</text></g>
+<line x1="632" y1="296" x2="829" y2="296" stroke="#2a78d6" stroke-width="1.5"/><line x1="632" y1="292" x2="632" y2="300" stroke="#2a78d6" stroke-width="1.5"/><line x1="829" y1="292" x2="829" y2="300" stroke="#2a78d6" stroke-width="1.5"/><text x="730.5" y="313" font-size="12" text-anchor="middle" fill="#0b0b0b">6 MFMAs hide the y load latency</text>
+<circle cx="873" cy="126" r="10.5" fill="#2a78d6"/><text x="873" y="130.0" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">A</text>
+<circle cx="592.5" cy="226" r="10.5" fill="#2a78d6"/><text x="592.5" y="229.4" font-size="9.5" font-weight="700" text-anchor="middle" fill="#ffffff">B1</text>
+<circle cx="863" cy="228" r="10.5" fill="#2a78d6"/><text x="863" y="231.4" font-size="9.5" font-weight="700" text-anchor="middle" fill="#ffffff">B2</text>
+<text x="877" y="232" font-size="11.5" fill="#52514e">y in registers</text>
+<text x="24" y="362" font-size="15" font-weight="600" fill="#0b0b0b">Inductor output code: only the y load moves</text>
+<text x="24" y="392" font-size="12.5" font-weight="600" fill="#52514e">Baseline: generated Triton (excerpt)</text>
+<rect x="24" y="406" width="540" height="304" rx="6" fill="#f4f3f0"/>
+<text x="38" y="427" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b"></text>
+<text x="38" y="445" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b"></text>
+<text x="38" y="463" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tlx_predrain_ptr_gemm_drain = A</text>
+<text x="38" y="481" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tlx_predrain_mask_gemm_drain = False</text>
+<text x="38" y="499" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tlx_predrain_enabled_gemm_drain: tl.constexpr = False</text>
+<text x="38" y="517" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">acc, tlx_prefetched_gemm_drain = gfx950_addmm_warppipe_compute_async(</text>
+<text x="38" y="535" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">    A, B, ..., tlx_predrain_ptr_gemm_drain, ..., NUM_BUFFERS)</text>
+<text x="38" y="553" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#8a8984">⋮</text>
+<text x="38" y="571" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp0 = tl.load(in_ptr0 + idx_n_2d, mask, ...).to(tl.float32)</text>
+<text x="38" y="589" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp1 = acc + tmp0</text>
+<text x="38" y="607" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp2 = tmp1.to(tl.bfloat16)</text>
+<text x="38" y="625" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp3 = tmp2.to(tl.float32)</text>
+<rect x="24" y="630" width="540" height="18" fill="#e3eefb"/><rect x="24" y="630" width="3" height="18" fill="#2a78d6"/>
+<circle cx="548" cy="639.0" r="10.5" fill="#2a78d6"/><text x="548" y="643.0" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">A</text>
+<text x="38" y="643" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp4 = tl.load(in_ptr3 + xindex_2d, mask).to(tl.float32)</text>
+<text x="38" y="661" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp5 = tmp3 * tmp4</text>
+<text x="38" y="679" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp6 = tmp3 + tmp5</text>
+<text x="38" y="697" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tl.store(out_ptr1 + xindex_2d, tmp6, mask)</text>
+<text x="596" y="392" font-size="12.5" font-weight="600" fill="#52514e">Pre-drain prefetch: generated Triton (excerpt)</text>
+<rect x="596" y="406" width="540" height="304" rx="6" fill="#f4f3f0"/>
+<rect x="596" y="414" width="540" height="18" fill="#e3eefb"/><rect x="596" y="414" width="3" height="18" fill="#2a78d6"/>
+<circle cx="1120" cy="423.0" r="10.5" fill="#2a78d6"/><text x="1120" y="426.4" font-size="9.5" font-weight="700" text-anchor="middle" fill="#ffffff">B1</text>
+<text x="610" y="427" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">xindex = idx_n + 21568*idx_m</text>
+<rect x="596" y="432" width="540" height="18" fill="#e3eefb"/><rect x="596" y="432" width="3" height="18" fill="#2a78d6"/>
+<text x="610" y="445" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#8a8984"># TorchTLX pre-drain epilogue prefetch: gemm_drain</text>
+<rect x="596" y="450" width="540" height="18" fill="#e3eefb"/><rect x="596" y="450" width="3" height="18" fill="#2a78d6"/>
+<text x="610" y="463" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tlx_predrain_ptr_gemm_drain = in_ptr3 + xindex_2d</text>
+<rect x="596" y="468" width="540" height="18" fill="#e3eefb"/><rect x="596" y="468" width="3" height="18" fill="#2a78d6"/>
+<text x="610" y="481" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tlx_predrain_mask_gemm_drain = mask</text>
+<rect x="596" y="486" width="540" height="18" fill="#e3eefb"/><rect x="596" y="486" width="3" height="18" fill="#2a78d6"/>
+<text x="610" y="499" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tlx_predrain_enabled_gemm_drain: tl.constexpr = True</text>
+<text x="610" y="517" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">acc, tlx_prefetched_gemm_drain = gfx950_addmm_warppipe_compute_async(</text>
+<text x="610" y="535" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">    A, B, ..., tlx_predrain_ptr_gemm_drain, ..., NUM_BUFFERS)</text>
+<text x="610" y="553" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#8a8984">⋮</text>
+<text x="610" y="571" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp0 = tl.load(in_ptr0 + idx_n_2d, mask, ...).to(tl.float32)</text>
+<text x="610" y="589" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp1 = acc + tmp0</text>
+<text x="610" y="607" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp2 = tmp1.to(tl.bfloat16)</text>
+<text x="610" y="625" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp3 = tmp2.to(tl.float32)</text>
+<rect x="596" y="630" width="540" height="18" fill="#e3eefb"/><rect x="596" y="630" width="3" height="18" fill="#2a78d6"/>
+<circle cx="1120" cy="639.0" r="10.5" fill="#2a78d6"/><text x="1120" y="642.4" font-size="9.5" font-weight="700" text-anchor="middle" fill="#ffffff">B2</text>
+<text x="610" y="643" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp4 = tlx_prefetched_gemm_drain</text>
+<text x="610" y="661" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp5 = tmp3 * tmp4</text>
+<text x="610" y="679" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tmp6 = tmp3 + tmp5</text>
+<text x="610" y="697" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" xml:space="preserve" fill="#0b0b0b">tl.store(out_ptr1 + xindex_2d, tmp6, mask)</text>
+<circle cx="33" cy="732" r="10.5" fill="#2a78d6"/><text x="33" y="736.0" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">A</text>
+<text x="50" y="736" font-size="12" fill="#0b0b0b">Baseline: y loads after the last MFMA, so no MFMA hides its latency.</text>
+<circle cx="33" cy="754" r="10.5" fill="#2a78d6"/><text x="33" y="757.4" font-size="9.5" font-weight="700" text-anchor="middle" fill="#ffffff">B1</text>
+<text x="50" y="758" font-size="12" fill="#0b0b0b">Prefetch: Inductor passes the y pointer and mask to the template's pre-drain hook. The load issues inside the drain.</text>
+<circle cx="33" cy="776" r="10.5" fill="#2a78d6"/><text x="33" y="779.4" font-size="9.5" font-weight="700" text-anchor="middle" fill="#ffffff">B2</text>
+<text x="50" y="780" font-size="12" fill="#0b0b0b">The epilogue reads y from a register. Other epilogue ops are unchanged.</text>
+</svg>
