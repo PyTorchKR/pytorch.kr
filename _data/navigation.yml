@@ -1,5 +1,49 @@
 main_menu:
-  - title: "배우기"
+  - title: "활동 현황"
+    key: "activity"
+    url: "/#activity"
+    url_type: "baseurl"
+    has_dropdown: false
+
+  - title: "모임·스터디"
+    key: "groups"
+    url: "/groups/"
+    url_type: "baseurl"
+    has_dropdown: false
+
+  - title: "프로젝트"
+    key: "projects"
+    url: "/projects/"
+    url_type: "baseurl"
+    has_dropdown: false
+
+  - title: "행사"
+    key: "events"
+    has_dropdown: true
+    dropdown_items:
+      - title: "다가오는 행사"
+        url: "/events/"
+        url_type: "baseurl"
+      - title: "지난 행사와 후기"
+        url: "/events/archive/"
+        url_type: "baseurl"
+      - title: "행사 시리즈"
+        url: "/events/#series"
+        url_type: "baseurl"
+
+  - title: "발표 영상·자료"
+    key: "materials"
+    url: "/events/materials/"
+    url_type: "baseurl"
+    has_dropdown: false
+
+  - title: "블로그"
+    key: "blog"
+    url: "/blog"
+    url_type: "baseurl"
+    has_dropdown: false
+
+  - title: "학습·문서"
     key: "get-started"
     has_dropdown: true
     dropdown_items:
@@ -23,35 +67,6 @@ main_menu:
         url: "https://docs.pytorch.org/tutorials/"
         external: true
         target: "_blank"
-
-  - title: "프로젝트"
-    key: "projects"
-    url: "/projects/"
-    url_type: "baseurl"
-    has_dropdown: false
-
-  - title: "모임"
-    key: "groups"
-    url: "/groups/"
-    url_type: "baseurl"
-    has_dropdown: false
-
-  - title: "행사"
-    key: "events"
-    url: "/events/"
-    url_type: "baseurl"
-    has_dropdown: false
-
-  - title: "블로그"
-    key: "blog"
-    url: "/blog"
-    url_type: "baseurl"
-    has_dropdown: false
-
-  - title: "문서"
-    key: "docs"
-    has_dropdown: true
-    dropdown_items:
       - title: "PyTorch API"
         url: "https://docs.pytorch.org/docs/"
         external: true
@@ -60,21 +75,17 @@ main_menu:
         url: "/domains"
         url_type: "baseurl"
         external: false
-      - title: "한국어 튜토리얼"
-        url: "https://tutorials.pytorch.kr"
-        external: false
-        target: "_self"
-      - title: "Official Tutorials"
-        url: "https://docs.pytorch.org/tutorials/"
-        external: true
-        target: "_blank"
 
-  - title: "커뮤니티"
+  - title: "포럼·소개"
     key: "community"
     has_dropdown: true
     dropdown_items:
-      - title: "한국어 커뮤니티"
-        url: "https://discuss.pytorch.kr/"
+      - title: "질문·답변 포럼"
+        url: "https://discuss.pytorch.kr/c/qna/5"
+        external: false
+        target: "_self"
+      - title: "커뮤니티 최신 글"
+        url: "https://discuss.pytorch.kr/latest"
         external: false
         target: "_self"
       - title: "개발자 정보"

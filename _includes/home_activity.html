@@ -1,0 +1,75 @@
+{% assign all_groups = site.groups | where_exp: 'entry', 'entry.published != false' %}
+{% assign groups = all_groups | where: 'group_type', 'community' | sort: 'order' %}
+{% assign projects = site.projects | where_exp: 'entry', 'entry.published != false' | sort: 'order' %}
+{% assign future = events | where_exp: 'entry', 'entry.event_date >= today' %}
+{% assign schedule = future | concat: past %}
+{% assign talk_count = 0 %}
+{% assign presentation_events = 0 %}
+{% capture presentations %}
+  {% assign newest = events | reverse %}
+  {% for entry in newest %}
+    {% assign talks = entry.sessions | where_exp: 'talk', 'talk.video.state == "public" or talk.slides.state == "public"' %}
+    {% unless talks.size > 0 %}{% continue %}{% endunless %}
+    {% assign presentation_events = presentation_events | plus: 1 %}
+    {% assign related = all_groups | where_exp: 'group', 'entry.group_ids contains group.uid' | map: 'title' | join: ' ' %}
+    {% for talk in talks %}
+      {% assign talk_count = talk_count | plus: 1 %}
+      <a class="activity-link" href="{{ entry.url | relative_url }}#session-{{ talk.uid }}" data-result="{{ entry.event_date }} {{ related | escape }}"{% unless forloop.first and presentation_events <= 3 %} hidden{% endunless %}>
+        <span class="result-info">{% if talk.video.state == 'public' %}영상{% endif %}{% if talk.slides.state == 'public' %} 발표자료{% endif %}</span>
+        <span>{{ talk.title | escape }} <small>{% if talk.speakers.size > 0 %}{{ talk.speakers | map: 'name' | join: ', ' | escape }} · {% endif %}{{ entry.title | escape }}</small></span>
+      </a>
+    {% endfor %}
+  {% endfor %}
+{% endcapture %}
+<section id="activity" tabindex="-1">
+  <div class="container">
+    <div class="activity-tools">
+      <h2>활동 현황</h2>
+      <div class="activity-search" role="search" hidden>
+        <label class="visually-hidden" for="activity-query">모임, 프로젝트, 행사, 발표 제목과 발표자 통합 검색</label>
+        <input id="activity-query" type="search" placeholder="모임, 프로젝트, 행사, 발표 검색" autocomplete="off">
+        <button type="button" hidden>초기화</button>
+      </div>
+    </div>
+    <div class="activity-stats" role="group" aria-label="활동별 보기" hidden>
+      <button type="button" aria-pressed="true">한눈에 보기</button>
+      <button type="button" aria-pressed="false" aria-controls="home-groups">모임·스터디 <strong>{{ groups.size }}</strong></button>
+      <button type="button" aria-pressed="false" aria-controls="home-projects">프로젝트 <strong>{{ projects.size }}</strong></button>
+      <button type="button" aria-pressed="false" aria-controls="home-history">행사 <strong>{{ schedule.size }}</strong></button>
+      <button type="button" aria-pressed="false" aria-controls="home-talks">발표 영상·자료 <strong>{{ talk_count }}</strong></button>
+    </div>
+    <p class="activity-status" role="status"></p>
+    <div class="activity-overview is-summary">
+      <section id="home-groups">
+        <div class="content-section-heading"><h3>모임·스터디</h3><a href="{{ '/groups/' | relative_url }}">모임 보기 →</a></div>
+        {% assign selected_groups = groups | where: 'featured', true | map: 'uid' %}
+        {% for item in groups %}{% include activity_card.html item=item overview=true selected=selected_groups %}{% endfor %}
+      </section>
+      <section id="home-history">
+        <div class="content-section-heading"><h3>최근 행사</h3><a href="{{ '/events/archive/' | relative_url }}">지난 행사 전체 →</a></div>
+        {% assign cutoff = future.size | plus: 5 %}
+        {% for entry in schedule %}
+          {% assign related = all_groups | where_exp: 'group', 'entry.group_ids contains group.uid' | map: 'title' | join: ' ' %}
+          {% assign project_names = projects | where_exp: 'project', 'entry.project_ids contains project.uid' | map: 'title' | join: ' ' %}
+          {% assign speakers = entry.sessions | map: 'speakers' | map: 'name' | join: ' ' %}
+          <a class="activity-link" href="{{ entry.url | relative_url }}" data-result="{{ entry.summary | escape }} {{ related | escape }} {{ project_names | escape }} {{ speakers | escape }}"{% if forloop.index <= future.size or forloop.index > cutoff %} hidden{% endif %}>
+            <time class="result-info" datetime="{{ entry.event_date }}">{{ entry.event_date | date: '%Y.%m.%d' }}</time>
+            <span>{{ entry.title | escape }}<small>{% include event_status.html event=entry %}{% if entry.venue %} · {{ entry.venue | escape }}{% endif %}</small></span>
+          </a>
+        {% endfor %}
+        {% if past.size == 0 %}<p class="content-empty">지난 행사 기록이 없습니다.</p>{% endif %}
+      </section>
+      <section id="home-projects">
+        <div class="content-section-heading"><h3>오픈소스 프로젝트</h3><a href="{{ '/projects/all/' | relative_url }}">전체 프로젝트 →</a></div>
+        {% assign featured = projects | where: 'featured', true | slice: 0, 3 | map: 'uid' %}
+        {% for item in projects %}{% include activity_card.html item=item overview=true selected=featured %}{% endfor %}
+      </section>
+      <section id="home-talks">
+        <div class="content-section-heading"><h3>공개 발표</h3><a href="{{ '/events/materials/' | relative_url }}">영상·자료 전체 →</a></div>
+        {{ presentations }}
+        {% if talk_count == 0 %}<p class="content-empty">등록된 공개 발표가 없습니다.</p>{% endif %}
+      </section>
+    </div>
+  </div>
+</section>
+<script src="{{ '/assets/activity-search.js' | relative_url }}" defer></script>

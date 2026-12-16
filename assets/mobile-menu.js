@@ -28,6 +28,10 @@ var mobileMenu = {
       closer.focus();
     });
     closer.addEventListener('click', close);
+    dialog.addEventListener('click', function (event) {
+      var link = event.target.closest('a');
+      if (link && link.hash && link.origin === window.location.origin && link.pathname === window.location.pathname) close();
+    });
     dialog.querySelectorAll('.mobile-nav-toggle').forEach(function (button) {
       button.addEventListener('click', function () {
         var panel = document.getElementById(button.getAttribute('aria-controls'));

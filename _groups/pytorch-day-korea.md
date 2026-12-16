@@ -9,11 +9,12 @@ order: 5
 sources:
 - https://pytorchday.kr/
 - https://discuss.pytorch.kr/t/11390
-last_verified_at: '2026-10-02'
+- https://kr.linkedin.com/posts/9bow_pytorch-day-korea2026-%ED%86%BA%EC%95%84%EB%B3%B4%EA%B8%B0-activity-7530988259066392576-POtn
+last_verified_at: '2026-12-16'
 ---
 
 ## Build · Serve · Run
 
-모델 개발(Build), 추론·서빙(Serve), AI 애플리케이션(Run)을 주제로 발표를 구성합니다.
+2026년에는 모델 개발(Build), 추론·서빙(Serve), AI 애플리케이션(Run)을 주제로 발표를 구성했습니다.
 
-[PyTorch Day Korea 행사 사이트](https://pytorchday.kr/)에서 해당 연도의 프로그램과 참가 안내를 확인해 주세요.
+관련 행사에서 다음 일정과 지난 컨퍼런스의 프로그램, 현장 스케치 영상을 확인할 수 있습니다.

@@ -3,8 +3,12 @@ layout: general
 community_page: true
 navigation_key: events
 title: 지난 행사
-summary: 지난 행사의 일정과 발표, 후기를 회차별로 확인할 수 있습니다.
+summary: 세미나, 밋업, 컨퍼런스의 발표와 후기를 최신순으로 모았습니다.
 hero_image: /assets/images/about-background.jpg
 ---
 {% include event_navigation.html %}
-<section class="content-section"><h2>지난 행사</h2>{% include event_list.html period='past' %}</section>
+<section class="event-directory">
+  <h2 class="visually-hidden">행사 기록</h2>
+  {% include event_search.html label='행사 검색' placeholder='행사명, 모임, 연도, 주제' %}
+  {% include event_list.html period='past' %}
+</section>

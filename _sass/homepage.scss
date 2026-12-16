@@ -1,197 +1,99 @@
-.homepage {
-  .main-content-wrapper {
-    @include desktop {
-      margin-top: 539px;
-    }
+.homepage .main-content-wrapper { margin-top: $mobile_header_height; }
+@include full-nav-menu-desktop {
+  .homepage .main-content-wrapper { margin-top: $desktop_header_height; }
+}
+
+.home-intro, .home-reading {
+  display: grid;
+  grid-template-columns: 1fr 1.18fr;
+  gap: 6%;
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+.home-intro { align-items: center; }
+.community-home .home-identity {
+  h1 { margin: 0 0 16px; font-size: clamp(38px, 3.5vw, 50px); letter-spacing: -.05em; }
+  h1 span { display: block; font: 300 clamp(66px, 6vw, 90px)/1.05 FreightSans, sans-serif; letter-spacing: -.045em; }
+  p { font-size: 18px; max-width: 440px; line-height: 1.7; text-wrap: pretty; }
+  .content-actions { margin: 26px 0 0; gap: 12px 28px; align-items: center; }
+  .content-actions a:not(.content-button) { color: $not_quite_black; }
+}
+#home-events {
+  .event-spotlight {
+    display: block;
+    position: relative;
+    isolation: isolate;
+    color: $white;
+    background: $not_quite_black;
+    padding: 36px 40px;
+    a { color: $white; margin-right: 20px; }
+    h2 { margin: 0; color: inherit; font-size: clamp(30px, 2.75vw, 42px); line-height: 1.3; }
+    .spotlight-label { font-size: 15px; display: flex; align-items: center; gap: 10px; }
+    .spotlight-label::before { content: ""; width: 10px; height: 10px; background: $orange; }
+    .event-date { display: flex; align-items: baseline; gap: 14px; color: inherit; margin: 32px 0 18px; font: 300 clamp(84px, 7.5vw, 112px)/1 FreightSans, sans-serif; letter-spacing: -.035em; }
+    .event-date span { color: inherit; font-size: 19px; letter-spacing: normal; }
+    .spotlight-place { display: block; margin-top: 6px; font-size: 16px; }
+    &:first-child::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url($baseurl + "/assets/images/home-background.jpg") 82% center / cover; filter: grayscale(1); opacity: .46; }
   }
-
-  // Recent Blog Section
-  .recent-blog-section {
-    padding: rem(20px) 0 rem(20px) 0;
-    background-color: #ffffff;
-
-    @include desktop {
-      padding: rem(60px) 0 rem(40px) 0;
-    }
-
-    .blog-post-card {
-      border: none;
-      background: #ffffff;
-      height: 100%;
-      transition: all 0.3s ease;
-      border-radius: 0;
-
-      &:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
-      }
-
-      .card-body {
-        padding: rem(20px);
-      }
-
-      .blog-meta {
-        font-size: 0.875rem;
-        color: #6c757d;
-        margin-bottom: rem(12px);
-      }
-
-      .blog-title {
-        font-size: 1.25rem;
-        font-weight: 600;
-        line-height: 1.4;
-        margin-bottom: 1rem;
-
-        a {
-          color: #333;
-          text-decoration: none;
-
-          &:hover {
-            color: #ee4c2c;
-          }
-        }
-      }
-
-      .blog-excerpt {
-        line-height: 1.6;
-        color: #6c757d;
-        font-size: rem(16px);
-        margin-bottom: rem(20px);
-      }
-
-      .read-more-link {
-        color: #ee4c2c;
-        font-weight: 600;
-        font-size: 0.875rem;
-        text-decoration: none;
-        letter-spacing: 0.5px;
-
-        &:hover {
-          color: #d63916;
-          text-decoration: underline;
-        }
-
-        i {
-          margin-left: 8px;
-          font-size: 0.8rem;
-        }
-      }
-    }
-  }
-
-  h2 {
-    margin-bottom: rem(25px);
-    text-transform: uppercase;
-    letter-spacing: 1.78px;
-    line-height: rem(40px);
-
-    @include desktop {
-      margin-bottom: rem(33px);
-    }
-  }
-
-  h3 {
-    font-size: rem(24px);
-    letter-spacing: 1.33px;
-    line-height: rem(32px);
-    text-transform: uppercase;
-    margin-bottom: rem(20px);
-  }
-
-  h5 {
-    margin-bottom: rem(8px);
-    @include desktop {
-      margin-bottom: rem(15px);
-    }
-  }
-
-  .jumbotron {
-    height: 195px;
-    @include desktop {
-    height: 395px;
-    }
-    .btn {
-      margin-top: rem(6px);
-    }
-  }
-
-  .main-background {
-    height: 330px;
-    @include desktop {
-      height: 570px;
-    }
-  }
-
-  .ecosystem-row {
-    .card {
-      background-color: $light_grey;
-    }
-  }
-
-  .homepage-header {
-    background-color: rgba(0, 0, 0, 0.165);
+  div.event-spotlight h2 { margin: 36px 0; }
+  a.event-spotlight:first-child h2 { padding-right: 44px; }
+  a.event-spotlight:first-child::after { content: "→"; position: absolute; right: 0; bottom: 0; width: 60px; line-height: 60px; font-size: 28px; background: #d63916; text-align: center; }
+  a.event-spotlight:hover { text-decoration: none; }
+  a.event-spotlight:hover h2 { text-decoration: underline; text-underline-offset: .15em; }
+  a.event-spotlight:focus-visible { outline-color: $orange; }
+  a.event-spotlight:not(:first-child) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 4px 14px;
+    padding: 14px 0;
+    color: $not_quite_black;
+    background: none;
+    border-bottom: 1px solid $light_white;
+    h2, .event-date { font-size: 18px; margin: 0; }
+    .spotlight-place { display: none; }
+    .spotlight-label { grid-column: 1 / -1; font-size: 14px; color: $dark_grey; }
+    .spotlight-label::before { display: none; }
+    .event-date { flex-wrap: wrap; gap: 4px; }
+    .event-date span { font-size: 14px; }
   }
 }
 
+.home-reading {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  .reading-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 17px;
+    padding: 16px 0;
+    border-top: 1px solid $light_white;
+    color: $not_quite_black;
+    time, span { font-size: 15px; color: $dark_grey; flex: none; }
+    time { font-family: FreightSans, sans-serif; }
+    &:has(time) { justify-content: flex-start; }
+  }
+}
+
+.home-install summary { padding-top: 24px; padding-bottom: 24px; font-size: 18px; cursor: pointer; word-break: keep-all; }
+.home-install summary::marker { color: #d63916; }
 .community-cta-section {
-  background-color: #f3f4f7;
-  padding: rem(30px) 0;
-  color: #333;
+  background-color: $light_grey;
+  padding: 28px 0;
 
-  @include desktop {
-    padding: rem(40px) 0;
+  .forum-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 24px;
+    h2 { margin: 0 auto 0 0; }
+    a { padding: 8px 0; font-size: 16px; color: $not_quite_black; white-space: nowrap; }
+    h2 a { font-size: 26px; }
+    a:hover { text-decoration: underline; }
   }
 
-  h2 {
-    color: #333;
-    margin-bottom: rem(8px);
-    font-size: rem(20px);
-    font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 1.78px;
-    line-height: rem(30px);
-
-    @include desktop {
-      font-size: rem(24px);
-      margin-bottom: rem(10px);
-      line-height: rem(36px);
-    }
-  }
-
-  p {
-    font-size: rem(16px);
-    line-height: 1.5;
-    margin-bottom: 0;
-    color: #A0A0A1;
-
-    @include desktop {
-      font-size: rem(16px);
-      line-height: 1.6;
-    }
-  }
-
-  .community-btn {
-    background-color: $orange;
-    color: $white;
-    border: none;
-    font-weight: 400;
-    letter-spacing: 0.25px;
-    margin-top: rem(5px);
-    padding: rem(8px) 1rem;
-    font-size: rem(14px);
-
-    @include desktop {
-      margin-top: 0;
-      padding: rem(10px) rem(20px);
-      font-size: rem(16px);
-    }
-
-    &:hover {
-      background-color: #d63916;
-      color: $white;
-    }
-  }
-
+  .community-topics-list:not(:empty) { margin-top: 20px; }
   .community-topics-list {
     .community-topic-item {
       display: flex;
@@ -290,13 +192,6 @@
       }
     }
 
-    .community-loading {
-      text-align: center;
-      padding: rem(20px);
-      color: #999;
-      font-size: rem(14px);
-    }
-
     .community-fallback {
       text-align: center;
       padding: rem(20px);
@@ -309,148 +204,38 @@
   }
 }
 
-.homepage-feature-module {
-  padding-top: rem(40px);
-  padding-bottom: rem(40px);
-
-  @include desktop {
-    padding-top: rem(62px);
-    padding-bottom: rem(72px);
-
-    .module-button {
-      position: absolute;
-      right: 15px;
-      top: 0;
-    }
+@media (max-width: 991px) {
+  .home-intro { gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .community-home .home-identity .content-actions { gap: 10px 18px; font-size: 15px; }
+  .home-identity a.content-button { font-size: 15px; padding: 11px 14px; }
+  #home-events .event-spotlight { padding: 28px; }
+  #home-events a.event-spotlight:first-child h2 { padding-right: 0; font-size: 26px; }
+}
+@media (max-width: 767px) {
+  .home-intro, .home-reading { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 28px; padding-bottom: 28px; }
+  .community-home .home-identity h1 { font-size: clamp(23px, 6.8vw, 36px); margin: 0 0 12px; }
+  .community-home .home-identity h1 span { font-size: 1.25em; line-height: 1; display: inline; }
+  .community-home .home-identity p { font-size: 16px; }
+  .community-home .home-identity .content-actions { margin-top: 16px; }
+  #home-events .event-spotlight {
+    padding: 20px 22px;
+    .event-date { font-size: 62px; margin: 14px 0 8px; }
+    .event-date span, .spotlight-place { font-size: 14px; }
+    h2 { font-size: 25px; }
   }
-
-  p {
-    color: $dark_grey;
-    font-size: 1.125em;
-  }
-
-  .title {
-    color: $black;
-    font-weight: 300;
-    font-size: rem(24px);
-
-    @include small-desktop {
-      font-size: rem(20px);
-    }
-  }
-
-  .pytorch-title {
-    font-size: rem(24px);
-    letter-spacing: 0.33px;
-    line-height: rem(36px);
-  }
-
-  .subtext {
-    font-size: rem(18px);
-    color: #8c8c8c;
-    letter-spacing: 0;
-    line-height: rem(24px);
-
-    @include small-desktop {
-      font-size: rem(15px);
-    }
-  }
+  #home-events a.event-spotlight:first-child::after { font-size: 22px; width: 44px; line-height: 44px; }
+  #home-events a.event-spotlight:first-child h2 { font-size: clamp(20px, 6.2vw, 28px); }
+  #home-events .spotlight-place { padding-right: 28px; }
+  .community-cta-section .forum-links h2 { flex-basis: 100%; }
+  .home-reading .reading-link { flex-wrap: wrap; gap: 2px 10px; }
+  .home-reading time { width: 100%; }
 }
 
-.key-features-module {
-  padding-bottom: 0;
-
-  @include desktop {
-    padding-bottom: 1.55rem;
-  }
-
-  .key-features-boxes {
-    margin-top: rem(32px);
-    @include desktop {
-      margin-top: 0;
-    }
-  }
-
-  .key-feature-box {
-    margin-bottom: rem(32px);
-
-    p {
-      margin-bottom: 0;
-      letter-spacing: 0.25px;
-    }
-
-    @include desktop {
-      margin-bottom: rem(40px);
-    }
-  }
-}
-
-.community-heading {
-  margin-top: rem(32px);
-}
-
-.community-module {
-  background-color: $white;
-
-  .ecosystem-card {
-    height: auto;
-
-    @include small-desktop {
-      padding: rem(10px);
-    }
-  }
-
-  h2 {
-    margin-bottom: 0;
-  }
-
-  h5 {
-    text-transform: uppercase;
-    color: #c6000a;
-    margin-bottom: rem(20px);
-  }
-
-  .h2-subheadline {
-    margin-top: rem(20px);
-    margin-bottom: 2.6rem;
-
-    @include desktop {
-      margin-top: 0;
-    }
-  }
-
-  .card-body {
-    @include small-desktop {
-      padding: rem(10px);
-    }
-  }
-
-  .module-button {
-    background-color: $light_grey;
-  }
-
-  p {
-    margin-bottom: rem(40px);
-    letter-spacing: 0.25px;
-  }
-
-  .module-subtext {
-    margin-right: rem(250px);
-  }
-
-  .email-subscribe-form input.email {
-    border-bottom: 1px solid #d6d7d8;
-    font-size: rem(20px);
-    line-height: 0;
-    padding-bottom: rem(12px);
-  }
-
-  .email-subscribe-form input[type="submit"] {
-    top: 6px;
-    @include desktop {
-      top: 10px;
-    }
-  }
+@media (max-width: 369px) {
+  .community-home .home-identity h1 span { display: block; font-size: 40px; }
+  .community-home .home-identity .content-actions { gap: 8px; font-size: 13px; }
+  .home-identity a.content-button { font-size: 13px; padding: 10px 8px; }
+  #home-events .event-spotlight { padding: 18px; }
 }
 
 .pytorch-users-module,

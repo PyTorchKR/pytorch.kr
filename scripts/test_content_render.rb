@@ -9,7 +9,7 @@ root = File.expand_path('..', __dir__)
 Dir.mktmpdir('pytorchkr-render-') do |dir|
   %w[_layouts _includes _events _groups _projects _data events projects groups].each { |name| FileUtils.mkdir_p(File.join(dir, name)) }
   %w[event activity].each { |name| FileUtils.cp(File.join(root, "_layouts/#{name}.html"), File.join(dir, '_layouts')) }
-  %w[session content_links event_list event_status activity_card section_hero main_menu mobile_menu dropdown_links open_graph_and_meta activity_directory activity_relations event_navigation material_list].each { |name| FileUtils.cp(File.join(root, "_includes/#{name}.html"), File.join(dir, '_includes')) }
+  %w[session content_links event_list event_status event_search home_activity activity_card section_hero main_menu mobile_menu dropdown_links open_graph_and_meta activity_directory activity_relations event_navigation material_list].each { |name| FileUtils.cp(File.join(root, "_includes/#{name}.html"), File.join(dir, '_includes')) }
   File.write(File.join(dir, '_layouts/general.html'), '{% if page.hero_image %}{% include section_hero.html %}{% endif %}{{ content }}')
   File.write(File.join(dir, '_layouts/default.html'), '{{ content }}{% include main_menu.html %}{% include mobile_menu.html %}')
   File.write(File.join(dir, '_includes/quick_start_module.html'), '')
@@ -30,7 +30,7 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
   config = { 'source' => dir, 'destination' => File.join(dir, '_site'), 'baseurl' => '/preview', 'timezone' => 'Asia/Seoul',
     'collections' => %w[events projects groups features].to_h { |name| [name, { 'output' => true, 'permalink' => "/#{name}/:path/" }] },
     'defaults' => YAML.safe_load(File.read(File.join(root, '_config.yml')))['defaults'] }
-  session = { 'uid' => 'talk', 'title' => 'Public talk', 'video' => { 'state' => 'public', 'youtube_id' => 'aV2lNdf1UHc', 'start_seconds' => 90 }, 'slides' => { 'state' => 'public', 'url' => 'https://example.org/slides.pdf', 'size_bytes' => 10485760, 'format' => 'pdf' } }
+  session = { 'uid' => 'talk', 'title' => 'Public talk', 'speakers' => [{ 'name' => 'Example speaker' }], 'video' => { 'state' => 'public', 'youtube_id' => 'aV2lNdf1UHc', 'start_seconds' => 90 }, 'slides' => { 'state' => 'public', 'url' => 'https://example.org/slides.pdf', 'size_bytes' => 10485760, 'format' => 'pdf' } }
   write = lambda do |uid, extra|
     data = { 'uid' => uid, 'title' => uid, 'summary' => 'Fixture', 'event_date' => '2099-10-14', 'event_status' => 'scheduled', 'last_verified_at' => '2026-10-02' }.merge(extra)
     File.write(File.join(dir, "_events/#{uid}.md"), data.to_yaml + "---\nFixture body\n")
@@ -41,7 +41,7 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
   write.call('past-unconfirmed', { 'event_date' => '2000-01-01', 'registration' => { 'url' => 'https://example.org/register', 'closes_at' => '2000-01-01T00:00:00+09:00' } })
   write.call('not-open', { 'registration' => { 'url' => 'https://example.org/register', 'opens_at' => '2099-10-01T00:00:00+09:00', 'closes_at' => '2099-10-13T23:59:00+09:00' } })
   write.call('early-closed', { 'registration' => { 'url' => 'https://example.org/register', 'status' => 'closed', 'closes_at' => '2099-10-13T23:59:00+09:00' } })
-  write.call('draft-secret', { 'published' => false })
+  write.call('draft-secret', { 'published' => false, 'sessions' => [session], 'group_ids' => ['groups-0'] })
   write.call('limited', { 'event_date' => '2000-01-01', 'event_status' => 'held', 'recording' => 'limited' })
   write.call('no-media', { 'event_date' => '2099-11-01', 'sessions' => [{ 'uid' => 'talk', 'title' => 'No media' }] })
   write.call('slides-only', { 'event_date' => '2000-01-01', 'sessions' => [{ 'uid' => 'talk', 'title' => 'Slides only', 'slides' => { 'state' => 'public', 'url' => 'https://example.org/slides-only.pdf' } }] })
@@ -74,7 +74,14 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
   index = File.read(File.join(dir, '_site/events/index.html'))
   archive = File.read(File.join(dir, '_site/events/archive/index.html'))
   materials = File.read(File.join(dir, '_site/events/materials/index.html'))
-  assert.call(archive.include?('/events/past-unconfirmed/') && !index.include?('/events/past-unconfirmed/'), 'past events mixed into upcoming list')
+  upcoming = index.match(/id="upcoming".*?<\/section>/m)[0]
+  assert.call(archive.include?('/events/past-unconfirmed/') && !upcoming.include?('/events/past-unconfirmed/'), 'past events mixed into upcoming list')
+  assert.call(!upcoming.match?(%r{/events/(cancelled|postponed)/}), 'changed dates shown as upcoming')
+  assert.call(index.include?('id="past"') && index.include?('id="series"'), 'archive or series navigation anchor missing')
+  assert.call(archive.include?('/events/slides-only/#sessions') && read.call('slides-only').include?('id="sessions"'), 'archive shortcut to slides missing')
+  assert.call(archive.include?('발표자료 1건') && !archive.include?('영상 1건'), 'archive advertises a missing video')
+  assert.call(upcoming.include?('영상 1건 · 발표자료 1건'), 'paired video and slides not labeled')
+  assert.call(!archive.include?('/events/limited/#sessions'), 'empty materials shortcut')
   %w[future slides-only].each do |uid|
     assert.call(read.call(uid).include?("href=\"/preview/events/materials/#material-#{uid}--talk\""), "#{uid}: session return link missing")
     assert.call(materials.include?("id=\"material-#{uid}--talk\" tabindex=\"-1\""), "#{uid}: focusable material destination missing")
@@ -91,11 +98,27 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
   assert.call(series.include?('/groups/groups-3/') && !series.include?('/groups/groups-0/'), 'event series mixed with community groups')
   assert.call(!index.include?('draft-secret') && !File.exist?(File.join(dir, '_site/events/draft-secret/index.html')), 'unpublished event leaked')
   home = File.read(File.join(dir, '_site/index.html'))
-  project_section = home.match(/id="home-projects">(.*?)id="home-events"/m)[1]
-  assert.call(project_section.scan('class="activity-card"').size == 3, 'homepage must show three public projects')
-  assert.call(project_section.scan(/<h3><a href="([^"]+)"/).uniq.size == 3, 'homepage projects must be distinct')
-  event_section = home.match(/id="home-events">(.*?)key-features-module/m)[1]
-  assert.call(event_section.scan('class="event-row"').size == 3, 'homepage must show three events')
+  project_section = home.match(/id="home-projects">(.*?)<\/section>/m)[1]
+  featured = project_section.scan(/<article [^>]+>.*?<\/article>/m).reject { |row| row.match?(/<article [^>]+ hidden>/) }
+  assert.call(featured.size == 3, 'homepage must show three public projects by default')
+  assert.call(featured.map { |row| row[/<h3><a href="([^"]+)"/, 1] }.uniq.size == 3, 'homepage projects must be distinct')
+  assert.call(project_section.include?('/projects/projects-3/') && !home.include?('Hidden activity'), 'project filter must expose all public projects')
+  group_section = home.match(/id="home-groups">(.*?)<\/section>/m)[1]
+  assert.call(group_section.include?('/preview/groups/groups-0/') && !group_section.include?('/groups/groups-3/'), 'homepage groups mixed with series')
+  assert.call(group_section.include?('/preview/projects/projects-0/') && group_section.include?('/preview/events/future/'), 'group card must lead to a project and the next event')
+  stats = home.match(/class="activity-stats".*?<\/div>/m)[0]
+  assert.call(stats.scan(/<strong>(\d+)<\/strong>/).flatten == %w[3 4 10 2], 'public counts include drafts, series, or double-count mixed media')
+  assert.call(stats.scan(/aria-controls="([^"]+)"/).flatten.all? { |id| home.include?("id=\"#{id}\"") }, 'filter target missing')
+  talks = home.match(/id="home-talks">(.*?)<\/section>/m)[1]
+  samples = talks.scan(/<a class="activity-link" [^>]+>/).reject { |row| row.include?(' hidden>') }
+  assert.call(samples.size == 2, 'events without public media must not use up presentation slots')
+  assert.call(talks.include?('/preview/events/future/#session-talk') && !talks.include?('Private talk'), 'public presentation shortcut missing or unavailable talk visible')
+  history = home.match(/id="home-history">(.*?)<\/section>/m)[1]
+  assert.call(history.include?('Example speaker') && !home.include?('draft-secret'), 'search index missing speaker or includes draft')
+  recent = history.scan(/<a class="activity-link" [^>]+>/).reject { |row| row.include?(' hidden>') }
+  assert.call(recent.size == 3 && recent.any? { |row| row.include?('/events/past-unconfirmed/') }, 'recent records absent')
+  event_section = home.match(/id="home-events".*?<\/section>/m)[0]
+  assert.call(event_section.scan('class="event-spotlight"').size == 3, 'homepage must show three upcoming events')
   all_events = File.read(File.join(dir, '_site/all-events.html'))
   dates = all_events.scan(/class="event-date" datetime="([^"]+)"/).flatten
   assert.call(dates == dates.sort.reverse && dates.include?('2000-01-01') && dates.include?('2099-11-01'), 'combined list must include past and future events in descending date order')
@@ -105,7 +128,8 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
   navigation = home.scan(/<nav class="main-menu".*?<\/nav>/m)
   assert.call(navigation.size == 2, 'desktop or mobile navigation missing')
   navigation.each do |menu|
-    %w[projects groups events].each { |name| assert.call(menu.include?("href=\"/preview/#{name}/\""), "#{name} direct navigation missing") }
+    %w[projects groups events events/materials events/archive].each { |name| assert.call(menu.include?("href=\"/preview/#{name}/\""), "#{name} direct navigation missing") }
+    assert.call(menu.include?('/preview/#activity') && menu.include?('/preview/events/#series'), 'overview or series shortcut absent')
     assert.call(!menu.include?('/projects/projects-') && !menu.include?('/groups/groups-'), 'detail links mixed into global navigation')
   end
   %w[projects groups].each do |collection|
@@ -126,6 +150,7 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
   project = File.read(File.join(dir, '_site/projects/projects-0/index.html'))
   assert.call(group.include?('/preview/projects/projects-0/') && project.include?('/preview/groups/groups-0/'), 'bidirectional project-group relationship missing')
   assert.call(group.include?('id="related-events"') && project.include?('id="related-events"'), 'event relationship anchor missing')
+  assert.call(File.read(File.join(dir, '_site/projects/index.html')).include?('/preview/groups/groups-0/'), 'project directory omitted the contributing group')
   %w[projects groups events].each do |name|
     listing = File.read(File.join(dir, "_site/#{name}/index.html"))
     assert.call(listing.scan('<h1>').size == 1 && listing.include?('class="section-hero-image" src="/preview/assets/'), "#{name} photo hero missing")
@@ -137,6 +162,9 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
       ENV['JEKYLL_ENV'] = environment
       Jekyll::Site.new(Jekyll.configuration(config)).process
       metadata = File.read(File.join(dir, '_site/metadata.html'))
+      landing = File.read(File.join(dir, '_site/index.html'))
+      assert.call(landing.include?('https://discuss.pytorch.kr/c/qna/5'), 'forum shortcut missing')
+      assert.call(landing.include?('id="community-topics-list"') == (environment == 'production'), 'preview needs static forum links, production needs the feed')
       expected = environment == 'preview' ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'
       assert.call(metadata.include?("<meta name=\"robots\" content=\"#{expected}\" />"), "#{environment}: incorrect indexing policy")
       assert.call(metadata.scan('name="robots"').size == 1, "#{environment}: conflicting indexing directives")
@@ -145,5 +173,11 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
     ENV['JEKYLL_ENV'] = original_environment
   end
 
+  %w[future not-open early-closed no-media private].each { |uid| FileUtils.rm(File.join(dir, "_events/#{uid}.md")) }
+  Jekyll::Site.new(Jekyll.configuration(config)).process
+  home = File.read(File.join(dir, '_site/index.html'))
+  empty = home.match(/id="home-events".*?<\/section>/m)[0]
+  assert.call(empty.include?('등록된 예정 행사가 없습니다.') && empty.include?('/preview/groups/') && empty.include?('/preview/events/materials/'), 'empty schedule lacks alternative paths')
+  assert.call(home.match(/id="home-history".*?<\/section>/m)[0].include?('/events/slides-only/') && !empty.match?(%r{/events/(cancelled|postponed)/}), 'empty schedule lost recent records or advertised a changed event')
 end
-puts 'Content rendering: future, changed, draft, registration, video/slides and missing-media, photo headers, activity directories, relationships, public materials, direct navigation and upcoming homepage limits passed.'
+puts 'Content rendering: future, changed, draft, registration, video/slides and missing-media, photo headers, activity directories, relationships, public materials, direct navigation, search index and homepage limits passed.'

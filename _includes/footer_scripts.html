@@ -17,7 +17,7 @@
 
   scrollToAnchor.bind();
 
-  var hasStaticHeader = $(".blog-header, .blog-detail-header, .resources-header, .get-started-header, .features-header, .ecosystem-header, .hub-header, .mobile-header, .coc-header, .announcement-header").length > 0;
+  var hasStaticHeader = $(".homepage-header, .blog-header, .blog-detail-header, .resources-header, .get-started-header, .features-header, .ecosystem-header, .hub-header, .mobile-header, .coc-header, .announcement-header").length > 0;
 
   if (!hasStaticHeader) {
     $(window).on("scroll", function() {
@@ -53,7 +53,7 @@
   });
 </script>
 
-{% if page.body-class == "homepage" %}
+{% if page.body-class == "homepage" and jekyll.environment != 'preview' %}
 <script src="{{ site.baseurl }}/assets/community-widget.js"></script>
 {% endif %}
 <script src="{{ site.baseurl }}/assets/track-events.js"></script>

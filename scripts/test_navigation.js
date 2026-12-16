@@ -62,6 +62,7 @@ test('registration links expire in an already open page', () => {
   let tick;
   const link = {
     dataset: { registrationCloses: '2026-10-06T23:59:00+09:00' },
+    classList: new Set(),
     textContent: '참가 신청하기 →',
     removeAttribute: () => { delete link.dataset.registrationCloses; }
   };
@@ -71,8 +72,10 @@ test('registration links expire in an already open page', () => {
     setInterval: (fn) => { tick = fn; }
   });
   assert.equal(link.textContent, '참가 신청하기 →');
+  assert.equal(link.classList.has('content-button-secondary'), false);
   now += 1000;
   tick();
   assert.equal(link.textContent, '참가 안내 보기 →');
+  assert.equal(link.classList.has('content-button-secondary'), true);
   assert.equal(link.dataset.registrationCloses, undefined);
 });

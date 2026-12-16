@@ -1,0 +1,7 @@
+<div class="event-search" role="search" hidden>
+  <label for="event-query">{{ include.label }}</label>
+  <input id="event-query" type="search" placeholder="{{ include.placeholder }}" autocomplete="off">
+  <button type="button" hidden>초기화</button>
+  <span role="status" aria-live="polite"></span>
+</div>
+<script src="{{ '/assets/event-search.js' | relative_url }}" defer></script>

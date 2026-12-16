@@ -1,12 +1,13 @@
 ---
 uid: physical-ai-seminar-2026
 title: PyTorchKR Physical AI 세미나
-summary: PhysicalAI Study의 활동과 Physical AI 분야의 지식과 경험을 공유합니다.
+summary: PhysicalAI Study가 온보드 추론과 인간 중심 Physical AI 연구, Awesome Physical AI 기여 경험을 공유했습니다.
 event_date: '2026-10-14'
-event_status: scheduled
+event_status: held
 format: offline
 sources:
 - https://event-us.kr/pytorchkr/event/135213
+- https://discuss.pytorch.kr/t/12269
 starts_at: '2026-10-14T19:00:00+09:00'
 ends_at: '2026-10-14T22:00:00+09:00'
 group_ids:
@@ -21,13 +22,58 @@ registration:
   url: https://event-us.kr/pytorchkr/event/135213
   closes_at: '2026-10-06T23:59:00+09:00'
   selection: true
-last_verified_at: '2026-10-02'
+related_links:
+  - title: 발표자료 공유 공지와 스터디 주제 제안
+    url: https://discuss.pytorch.kr/t/12269
+last_verified_at: '2026-12-16'
+sessions:
+  - uid: open-physical-ai
+    title: 'Sketching Physical AI in the Open: Classify, Curate, Contribute'
+    speakers:
+      - {name: 김지호, affiliation: PyTorchKR}
+    slides:
+      state: public
+      url: https://drive.google.com/file/d/1Rkhu591J3FSoJJbPlVhB-VzUGc0bATmr/view?usp=drivesdk
+      format: pdf
+      size_bytes: 9106744
+  - uid: human-centered
+    title: 'Human-centered Physical AI: Learning from Humans, Understanding Humans'
+    speakers:
+      - {name: 조윤민, affiliation: 고려대학교 인공지능학과}
+    slides:
+      state: public
+      url: https://drive.google.com/file/d/134fi56K_8F7uunMhfJOpNugV8M1rEn63/view?usp=drivesdk
+      format: pdf
+      size_bytes: 1550467
+  - uid: onboard-inference
+    title: Physical AI를 위한 온보드 추론
+    speakers:
+      - {name: 정인호, affiliation: 동국대학교 ISPR Lab}
+    slides:
+      state: public
+      url: https://drive.google.com/file/d/1_tLDt8rwqd7H8aWPi4-W10MmrmO2PbQm/view?usp=drivesdk
+      format: pdf
+      size_bytes: 393296
+  - uid: neurips-workshop
+    title: '빈칸이 순위를 정할 때: 오픈소스 기여에서 NeurIPS 워크숍 논문까지'
+    speakers:
+      - {name: 강정민}
+    slides:
+      state: public
+      url: https://drive.google.com/file/d/1mU_5GwMKhD-UNTiDepTQ_Uot1cFxQhH7/view?usp=drivesdk
+      format: pdf
+      size_bytes: 1681787
+  - uid: review-automation
+    title: '오픈소스 리뷰 자동화하기: 변경 감지부터 LLM 기반 메타데이터 검증까지'
+    speakers:
+      - {name: 임예윤}
+    slides:
+      state: public
+      url: https://drive.google.com/file/d/1bf9_j49gwVReMyuc-XjgmiqCZFFny5JD/view?usp=drivesdk
+      format: pdf
+      size_bytes: 559929
 ---
 
-## 세미나 주제
+## 스터디에서 발표까지
 
-Awesome Physical AI를 함께 만드는 스터디의 활동과 Physical AI 분야의 경험을 공유하는 기술 세미나입니다.
-
-## 참가 안내
-
-신청 마감은 10월 6일 23:59이며, 참가자 선정 안내는 10월 8일 예정입니다. 신청만으로 참가가 확정되는 행사는 아니므로 이벤터스의 안내를 확인해 주세요.
+Physical AI 연구와 추론 기술을 살펴보고, 오픈소스 목록을 만드는 일이 워크숍 논문과 리뷰 자동화로 이어진 과정을 나눴습니다. 발표 다섯 편의 슬라이드를 공개했습니다.

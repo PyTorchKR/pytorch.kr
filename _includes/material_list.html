@@ -1,10 +1,27 @@
-{% assign events = site.events | sort: 'event_date' | reverse %}
+{% assign events = site.events | where_exp: 'event', 'event.published != false' | sort: 'event_date' | reverse %}
 {% assign material_count = 0 %}
-{% for event in events %}{% if event.published == false %}{% continue %}{% endif %}
-{% capture talks %}{% for session in event.sessions %}{% if session.video.state == 'public' or session.slides.state == 'public' %}
-{% assign material_count = material_count | plus: 1 %}
-<li id="material-{{ event.uid }}--{{ session.uid }}" tabindex="-1"><a href="{{ event.url | relative_url }}#session-{{ session.uid }}">{{ session.title | escape }}</a><p class="event-meta">{% for speaker in session.speakers %}{{ speaker.name | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}{% if session.speakers.size > 0 %} · {% endif %}{% if session.video.state == 'public' %}영상{% endif %}{% if session.video.state == 'public' and session.slides.state == 'public' %} · {% endif %}{% if session.slides.state == 'public' %}발표자료{% endif %}</p></li>
-{% endif %}{% endfor %}{% endcapture %}{% assign talks = talks | strip %}
-{% if talks != '' %}<section class="material-event"><p class="content-eyebrow">{{ event.event_date | date: '%Y.%m.%d' }}</p><h3><a href="{{ event.url | relative_url }}">{{ event.title | escape }}</a></h3><ul class="content-links">{{ talks }}</ul></section>{% endif %}
+{% for event in events %}
+  {% assign talks = event.sessions | where_exp: 'talk', 'talk.video.state == "public" or talk.slides.state == "public"' %}
+  {% unless talks.size > 0 %}{% continue %}{% endunless %}
+  {% assign material_count = material_count | plus: talks.size %}
+  <section class="material-event">
+    <header>
+      <p class="content-eyebrow">{{ event.event_date | date: '%Y.%m.%d' }}</p>
+      <h3><a href="{{ event.url | relative_url }}">{{ event.title | escape }}&nbsp;<span aria-hidden="true">→</span></a></h3>
+      {% include activity_relations.html item=event %}
+    </header>
+    <ul class="content-links">
+      {% for session in talks %}
+        <li id="material-{{ event.uid }}--{{ session.uid }}" tabindex="-1">
+          <a href="{{ event.url | relative_url }}#session-{{ session.uid }}">{{ session.title | escape }}</a>
+          <p class="event-meta">
+            {% if session.video.state == 'public' %}<span>영상</span>{% endif %}
+            {% if session.slides.state == 'public' %}<span>발표자료</span>{% endif %}
+            {% for speaker in session.speakers %}{{ speaker.name | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}
+          </p>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
 {% endfor %}
 {% if material_count == 0 %}<p class="content-empty">등록된 공개 발표 영상·자료가 없습니다.</p>{% endif %}
