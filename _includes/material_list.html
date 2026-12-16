@@ -15,9 +15,8 @@
         <li id="material-{{ event.uid }}--{{ session.uid }}" tabindex="-1">
           <a href="{{ event.url | relative_url }}#session-{{ session.uid }}">{{ session.title | escape }}</a>
           <p class="event-meta">
-            {% if session.video.state == 'public' %}<span>영상</span>{% endif %}
-            {% if session.slides.state == 'public' %}<span>발표자료</span>{% endif %}
-            {% for speaker in session.speakers %}{{ speaker.name | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}
+            {% if session.speakers.size > 0 %}<span>{{ session.speakers | map: 'name' | join: ', ' | escape }}</span>{% endif %}
+            {% include session_links.html session=session compact=true %}
           </p>
         </li>
       {% endfor %}

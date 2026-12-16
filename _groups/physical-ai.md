@@ -6,6 +6,10 @@ kind: 스터디
 featured: true
 group_type: community
 order: 2
+action:
+  title: 세미나 주제 제안
+  url: https://discuss.pytorch.kr/t/12269
+  description: 듣고 싶은 주제나 발표하고 싶은 내용을 자료 공유 글에 댓글로 남길 수 있습니다. 스터디 모집 소식은 커뮤니티 공지에서 확인하세요.
 sources:
 - https://github.com/PyTorchKR/Awesome-Physical-AI
 - https://event-us.kr/pytorchkr/event/135213

@@ -28,6 +28,15 @@
           {% if event.event_status != 'held' %}<p class="event-meta">{% include event_status.html event=event %}</p>{% endif %}
         {% else %}
           <p>{{ event.summary | escape }}</p>
+          {% if include.period == 'past' and event.sessions.size > 0 %}
+            {% capture speakers %}
+              {% for talk in event.sessions %}
+                {% if talk.speakers.size > 0 %}<a href="{{ event.url | relative_url }}#session-{{ talk.uid }}" aria-label="{{ talk.speakers | map: 'name' | join: ', ' | escape }} · {{ talk.title | escape }}">{{ talk.speakers | map: 'name' | join: ', ' | escape }}</a>{% endif %}
+              {% endfor %}
+            {% endcapture %}
+            {% assign speakers = speakers | strip %}
+            {% if speakers != '' %}<div class="event-speakers"><span>발표자</span> {{ speakers }}</div>{% endif %}
+          {% endif %}
           {% include activity_relations.html item=event %}
           {% assign videos = event.sessions | where_exp: 'talk', 'talk.video.state == "public"' %}
           {% assign slides = event.sessions | where_exp: 'talk', 'talk.slides.state == "public"' %}

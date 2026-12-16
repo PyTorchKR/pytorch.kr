@@ -1,18 +1,21 @@
-<nav class="main-menu" aria-label="주 메뉴">
+{% if include.mobile %}{% assign menu_id = 'mobile' %}{% else %}{% assign menu_id = 'desktop' %}{% endif %}
+<nav class="main-menu" aria-label="{% if include.mobile %}모바일 {% endif %}주 메뉴">
   <ul>
     {% for item in site.data.navigation.main_menu %}
-      <li class="main-menu-item{% if active_navigation == item.key %} active{% endif %}{% if item.has_dropdown %} {{ item.key }}-dropdown{% endif %}">
-        {% if item.has_dropdown %}
-          <button type="button" class="nav-toggle with-down-arrow" aria-expanded="false" aria-controls="desktop-menu-{{ item.key }}" data-nav-toggle>{{ item.title }}</button>
-          <div id="desktop-menu-{{ item.key }}" class="{{ item.key }}-dropdown-menu dropdown-menu" hidden>
+      <li class="main-menu-item{% if item.sections contains active_navigation %} active{% endif %}">
+        {% if item.dropdown_items %}
+          <button type="button" class="{% if include.mobile %}mobile-nav-toggle{% else %}nav-toggle{% endif %}" aria-expanded="false" aria-controls="{{ menu_id }}-menu-{{ item.key }}"{% unless include.mobile %} data-nav-toggle{% endunless %}>
+            <span class="nav-title">{{ item.title }}</span>
+            <span class="nav-hint">{{ item.hint }}</span>
+          </button>
+          <div id="{{ menu_id }}-menu-{{ item.key }}" class="{% if include.mobile %}mobile-submenu{% else %}dropdown-menu{% endif %}" hidden>
             {% include dropdown_links.html item=item %}
           </div>
         {% else %}
-          {% if item.url_type == 'baseurl' %}{% assign final_url = item.url | relative_url %}{% elsif item.url_type == 'external_urls' %}{% assign final_url = site.external_urls[item.url_key] %}{% else %}{% assign final_url = item.url %}{% endif %}
-          <a href="{{ final_url }}"{% if active_navigation == item.key %} aria-current="true"{% endif %}{% if item.target %} target="{{ item.target }}" rel="noopener"{% endif %}>{{ item.title }}</a>
+          <a class="nav-action" href="{{ item.url | escape }}">{{ item.title }} <span aria-hidden="true">↗</span></a>
         {% endif %}
       </li>
     {% endfor %}
   </ul>
 </nav>
-<script src="{{ '/assets/main-menu-dropdown.js' | relative_url }}" defer></script>
+{% unless include.mobile %}<script src="{{ '/assets/main-menu-dropdown.js' | relative_url }}" defer></script>{% endunless %}

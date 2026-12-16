@@ -1,7 +1,14 @@
 <div class="event-search" role="search" hidden>
   <label for="event-query">{{ include.label }}</label>
   <input id="event-query" type="search" placeholder="{{ include.placeholder }}" autocomplete="off">
-  <button type="button" hidden>초기화</button>
+  {% if include.media %}
+    <div class="media-options" role="group" aria-label="자료 유형">
+      <button type="button" data-filter="" aria-pressed="true">전체</button>
+      <button type="button" data-filter="video" aria-pressed="false">영상</button>
+      <button type="button" data-filter="slides" aria-pressed="false">발표자료</button>
+    </div>
+  {% endif %}
+  <button class="event-reset" type="button" hidden>초기화</button>
   <span role="status" aria-live="polite"></span>
 </div>
 <script src="{{ '/assets/event-search.js' | relative_url }}" defer></script>

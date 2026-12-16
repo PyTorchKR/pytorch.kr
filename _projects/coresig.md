@@ -9,16 +9,17 @@ repository_url: https://github.com/PyTorchKR/pytorch-internals-course
 order: 6
 group_ids:
 - coresig
+action:
+  title: 강의록 수정 제안
+  url: https://github.com/PyTorchKR/pytorch-internals-course/issues
+  description: 수정할 강의의 주소와 해당 문장을 확인하세요. 기존 GitHub 이슈를 검색한 뒤 같은 내용이 없으면 수정 의견을 남겨 주세요.
 sources:
+- https://github.com/PyTorchKR/pytorch-internals-course/issues
 - https://github.com/PyTorchKR/pytorch-internals-course
 - https://core-sig.pytorch.kr/
-last_verified_at: '2026-10-20'
+last_verified_at: '2026-12-16'
 ---
 
 ## 강의 내용
 
 모두의연구소 PyTorch + NPU랩에서 진행한 7회 강의를 문서로 정리합니다. PyTorch의 기술적 배경, Eager Mode와 Graph Mode, 자동 미분, 분산 프로그래밍, Custom Kernel과 vLLM, CPU·GPU·NPU를 다룹니다.
-
-## 강의록과 기여
-
-[강의록 사이트](https://core-sig.pytorch.kr/)에서 내용을 읽고, [강의록 저장소](https://github.com/PyTorchKR/pytorch-internals-course)에서 수정 사항을 제안할 수 있습니다. 모임 운영과 활동 기록은 연결된 CoreSIG 모임에서 확인할 수 있습니다.

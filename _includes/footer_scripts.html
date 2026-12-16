@@ -8,7 +8,7 @@
 
 <script type="text/javascript">
   mobileMenu.bind();
-  anchors.add('.pytorch-article h2, .pytorch-article h3, .pytorch-article h4, .pytorch-article h5');
+  anchors.add('{% if page.community_page or layout.community_page %}.content-prose h2, .content-prose h3{% else %}.pytorch-article h2, .pytorch-article h3, .pytorch-article h4, .pytorch-article h5{% endif %}');
 
   // Add class to links that have code blocks, since we cannot create links in code blocks
   $("a code.highlighter-rouge").each(function(e) {

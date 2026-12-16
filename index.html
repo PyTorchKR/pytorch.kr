@@ -11,11 +11,17 @@ body-class: homepage
     <div class="container home-intro">
       <div class="home-identity">
         <h1><span>PyTorch</span> 한국 사용자 모임</h1>
-        <p>연구와 개발 경험을 한국어로 나누고, 스터디와 오픈소스 프로젝트를 함께 만들어 갑니다.</p>
+        <p>한국어로 PyTorch를 배우고, 스터디와 오픈소스 프로젝트에서 연구와 개발 경험을 나눕니다.</p>
         <div class="content-actions">
-          <a class="content-button" href="{{ '/get-started/locally/' | relative_url }}" data-cta="get-started">PyTorch 시작하기 <span aria-hidden="true">→</span></a>
-          <a href="https://discuss.pytorch.kr/c/qna/5">포럼에 질문하기 <span aria-hidden="true">↗</span></a>
+          <a class="content-button" href="https://tutorials.pytorch.kr/beginner/basics/intro.html">기본 익히기 <span aria-hidden="true">↗</span></a>
+          <a href="{{ '/get-started/locally/' | relative_url }}" data-cta="get-started">설치 안내 <span aria-hidden="true">→</span></a>
+          <a href="https://discuss.pytorch.kr/c/qna/5">질문하기 <span aria-hidden="true">↗</span></a>
         </div>
+        <nav class="home-paths" aria-label="커뮤니티 참여">
+          <a href="{{ '/groups/' | relative_url }}">모임 참여</a>
+          <a href="{{ '/projects/' | relative_url }}">프로젝트 기여</a>
+          <a href="{{ '/events/materials/' | relative_url }}">발표 찾기</a>
+        </nav>
       </div>
       <section id="home-events" aria-label="다가오는 행사">
         {% assign weekdays = '일,월,화,수,목,금,토' | split: ',' %}

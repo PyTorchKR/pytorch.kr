@@ -4,6 +4,10 @@
       {% if page.kind %}<p class="section-hero-kind">{{ page.kind | escape }}</p>{% endif %}
       <h1>{{ page.title | escape }}</h1>
       <p>{{ page.summary | escape }}</p>
+      {% if page.header_link %}
+        {% assign prefix = page.header_link | slice: 0 %}
+        <a class="content-button" href="{% if prefix == '/' %}{{ page.header_link | relative_url }}{% else %}{{ page.header_link | escape }}{% endif %}">{{ page.header_label | escape }} <span aria-hidden="true">{% if prefix == '/' %}→{% else %}↗{% endif %}</span></a>
+      {% endif %}
     </div>
     <img class="section-hero-image" src="{{ page.hero_image | relative_url }}" alt="" fetchpriority="high">
   </div>

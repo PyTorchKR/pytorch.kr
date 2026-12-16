@@ -4,10 +4,7 @@
   {% if session.speakers.size > 0 %}<p class="session-speakers">{% for speaker in session.speakers %}{{ speaker.name | escape }}{% if speaker.affiliation %} · {{ speaker.affiliation | escape }}{% endif %}{% unless forloop.last %} / {% endunless %}{% endfor %}</p>{% endif %}
   {% if session.summary %}<p>{{ session.summary | escape }}</p>{% endif %}
   <div class="content-actions">
-    {% if session.video.state == 'public' %}
-      <a class="content-button content-button-secondary" href="https://www.youtube.com/watch?v={{ session.video.youtube_id | escape }}{% if session.video.start_seconds %}&amp;t={{ session.video.start_seconds }}s{% endif %}">YouTube에서 보기 <span class="visually-hidden">{{ session.title | escape }}</span> →</a>
-    {% endif %}
-    {% if session.slides.state == 'public' %}<a class="content-button content-button-secondary" href="{{ session.slides.url | escape }}">발표자료{% if session.slides.format %} {{ session.slides.format | upcase | escape }}{% endif %}{% if session.slides.size_bytes %} · {{ session.slides.size_bytes | divided_by: 1048576.0 | round: 1 }} MB{% endif %} <span class="visually-hidden">{{ session.title | escape }}</span> →</a>{% endif %}
+    {% include session_links.html session=session %}
     {% if session.code_url %}<a class="content-button content-button-secondary" href="{{ session.code_url | escape }}">코드 보기 →</a>{% endif %}
   </div>
   {% if session.video.state == 'public' %}

@@ -122,6 +122,15 @@ class ContentCheck
         if collection == 'groups' && !%w[community series].include?(data['group_type'])
           error(path, 'group_type must be community or series')
         end
+        if data.key?('action')
+          action = data['action']
+          if action.is_a?(Hash)
+            require_text(path, action, %w[title url description])
+            url(path, action['url'], internal: false)
+          else
+            error(path, 'action must be a mapping')
+          end
+        end
         error(path, 'use event_date, not Jekyll date') if collection == 'events' && data.key?('date')
         error(path, 'projects require a website_url or repository_url') if collection == 'projects' && !data['website_url'] && !data['repository_url']
         links(path, data)

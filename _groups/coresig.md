@@ -7,10 +7,15 @@ featured: true
 group_type: community
 order: 3
 repository_url: https://github.com/PyTorchKR/pytorchcore-kr
+action:
+  title: 첫 강의 읽기
+  url: https://core-sig.pytorch.kr/lectures/01-technical-background/
+  description: 공개 강의록으로 PyTorch의 기술적 배경부터 살펴보세요. 새 기수 모집 소식은 커뮤니티 공지에서 확인하세요.
 sources:
+- https://core-sig.pytorch.kr/lectures/01-technical-background/
 - https://github.com/PyTorchKR/pytorchcore-kr
 - https://github.com/PyTorchKR/pytorch-internals-course
-last_verified_at: '2026-10-20'
+last_verified_at: '2026-12-16'
 ---
 
 ## 모임과 활동 기록

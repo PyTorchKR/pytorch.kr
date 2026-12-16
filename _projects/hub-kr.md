@@ -7,15 +7,16 @@ website_url: https://pytorch.kr/hub/
 website_label: 모델 허브 보기
 repository_url: https://github.com/PyTorchKR/hub-kr
 order: 2
+action:
+  title: 번역·리뷰 참여 방법
+  url: https://github.com/PyTorchKR/hub-kr#%EA%B8%B0%EC%97%AC%ED%95%98%EA%B8%B0
+  description: 모델 소개의 오탈자를 고치거나 새 문서를 번역할 수 있습니다. 다른 사람이 올린 번역을 원문과 대조해 검토하는 방법도 있습니다.
 sources:
+- https://github.com/PyTorchKR/hub-kr#%EA%B8%B0%EC%97%AC%ED%95%98%EA%B8%B0
 - https://github.com/PyTorchKR/hub-kr
-last_verified_at: '2026-10-02'
+last_verified_at: '2026-12-16'
 ---
 
 ## 모델 문서
 
 다양한 사전 학습 모델의 소개와 실행 예제를 한국어로 정리합니다. 실제 사용 시에는 원본 저장소의 지원 버전과 설치 안내도 함께 확인해 주세요.
-
-## 기여 방법
-
-번역 오류와 예제의 변경 사항을 GitHub에 알려주세요. 최신 원문과 한국어 문서 사이에 차이가 있다면 원문 링크와 함께 제안할 수 있습니다.

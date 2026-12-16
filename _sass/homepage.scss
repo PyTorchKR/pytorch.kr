@@ -17,6 +17,17 @@
   p { font-size: 18px; max-width: 440px; line-height: 1.7; text-wrap: pretty; }
   .content-actions { margin: 26px 0 0; gap: 12px 28px; align-items: center; }
   .content-actions a:not(.content-button) { color: $not_quite_black; }
+  .home-paths {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 10px;
+    max-width: 410px;
+    margin-top: 24px;
+    border-top: 1px solid $smoky_grey;
+    a { padding: 12px 0 4px; color: $not_quite_black; }
+    a::after { content: "\00a0→"; color: #d63916; }
+  }
 }
 #home-events {
   .event-spotlight {
@@ -207,6 +218,7 @@
 @media (max-width: 991px) {
   .home-intro { gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .community-home .home-identity .content-actions { gap: 10px 18px; font-size: 15px; }
+  .community-home .home-identity .home-paths { font-size: 15px; margin-top: 16px; }
   .home-identity a.content-button { font-size: 15px; padding: 11px 14px; }
   #home-events .event-spotlight { padding: 28px; }
   #home-events a.event-spotlight:first-child h2 { padding-right: 0; font-size: 26px; }
@@ -234,6 +246,7 @@
 @media (max-width: 369px) {
   .community-home .home-identity h1 span { display: block; font-size: 40px; }
   .community-home .home-identity .content-actions { gap: 8px; font-size: 13px; }
+  .community-home .home-identity .home-paths { font-size: 13px; gap: 0 6px; }
   .home-identity a.content-button { font-size: 13px; padding: 10px 8px; }
   #home-events .event-spotlight { padding: 18px; }
 }

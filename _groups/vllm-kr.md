@@ -6,7 +6,12 @@ kind: 기술 모임
 featured: true
 group_type: community
 order: 1
+action:
+  title: 밋업 참가 공지
+  url: https://discuss.pytorch.kr/tag/vllm-kr
+  description: vLLM.KR 공지에서 관심 있는 회차를 선택하고 모집 기간과 신청 방법을 확인하세요.
 sources:
+- https://discuss.pytorch.kr/tag/vllm-kr
 - https://vllm.ai/blog/2025-09-16-vllm-meetup
 - https://vllm.ai/blog/2026-04-14-vllm-korea-meetup-2026
 - https://event-us.kr/pytorchkr/event/132012
@@ -15,7 +20,7 @@ programs:
   title: vLLM Korea Meetup
 - uid: community-meetup
   title: vLLM.KR Community Meetup
-last_verified_at: '2026-10-02'
+last_verified_at: '2026-12-16'
 ---
 
 ## 운영과 활동

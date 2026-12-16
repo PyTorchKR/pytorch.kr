@@ -3,18 +3,19 @@ layout: general
 community_page: true
 navigation_key: projects
 title: 프로젝트
-summary: 한국어 학습 자료와 오픈소스 도구를 살펴보고, 각 프로젝트에서 기여 방법과 GitHub 저장소를 확인하세요.
+summary: 번역과 검토, 오픈소스 등록, 데이터셋 제안 등 관심 있는 작업을 골라 기여해 보세요.
+header_link: /projects/all/
+header_label: 전체 프로젝트와 기여 방법
 hero_image: /assets/images/features-background.jpg
 ---
 <div class="content-section-heading">
   <h2>주요 프로젝트</h2>
-  <a href="{{ '/projects/all/' | relative_url }}">전체 프로젝트 보기 →</a>
 </div>
 {% include activity_directory.html collection='projects' featured=true %}
 {% assign makers = site.projects | where_exp: 'entry', 'entry.published != false' | map: 'group_ids' | join: ' ' | split: ' ' | uniq %}
 {% assign groups = site.groups | where_exp: 'entry', 'entry.published != false and makers contains entry.uid' | sort: 'order' %}
 {% if groups.size > 0 %}
-<section class="content-section">
+<section id="makers" class="content-section" tabindex="-1">
   <div class="content-section-heading">
     <h2>프로젝트를 만드는 모임</h2>
     <a href="{{ '/groups/' | relative_url }}">모임·스터디 보기 →</a>

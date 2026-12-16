@@ -42,6 +42,9 @@ Dir.mktmpdir('pytorchkr-content-') do |dir|
   File.write(group_path, group_original.sub('group_type: community', 'group_type: invalid'))
   raise 'invalid group type accepted' unless ContentCheck.new(dir).run.any? { |error| error.include?('group_type must be') }
   checks += 1
+  File.write(group_path, group_original.sub(/^  description: .+$/, '  description: ""'))
+  raise 'empty participation instructions accepted' unless ContentCheck.new(dir).run.any? { |error| error.include?('description must be') }
+  checks += 1
   File.write(group_path, group_original)
   raise ContentCheck.new(dir).run.join("\n") unless ContentCheck.new(dir).run.empty?
 end

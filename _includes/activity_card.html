@@ -3,8 +3,11 @@
     <p class="content-eyebrow">{{ include.item.kind | escape }}</p>
     <h3><a href="{{ include.item.url | relative_url }}">{{ include.item.title | escape }}&nbsp;<span aria-hidden="true">→</span></a></h3>
     <p>{{ include.item.summary | escape }}</p>
-    {% if include.item.website_url %}
-      <a class="content-more" href="{{ include.item.website_url | escape }}">{{ include.item.website_label | default: '사이트 보기' | escape }} <span aria-hidden="true">↗</span></a>
+    {% if include.item.action or include.item.website_url %}
+      <div class="activity-links">
+        {% if include.item.action %}<a href="{{ include.item.action.url | escape }}">{{ include.item.action.title | escape }} <span aria-hidden="true">↗</span></a>{% endif %}
+        {% if include.item.website_url %}<a href="{{ include.item.website_url | escape }}">{{ include.item.website_label | default: '사이트 보기' | escape }} <span aria-hidden="true">↗</span></a>{% endif %}
+      </div>
     {% endif %}
   </div>
   {% include activity_relations.html item=include.item card=true %}

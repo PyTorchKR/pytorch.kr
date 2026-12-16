@@ -3,11 +3,15 @@ layout: general
 community_page: true
 ---
 {% include event_navigation.html %}
+{% assign today = site.time | date: '%Y-%m-%d' %}
 <header class="content-heading event-heading">
   <dl class="event-facts">
     <div><dt>상태</dt><dd><span class="event-status">{% include event_status.html event=page %}</span> {% case page.format %}{% when 'online' %}온라인{% when 'offline' %}오프라인{% when 'hybrid' %}온·오프라인{% endcase %}</dd></div>
     <div><dt>일시</dt><dd><time datetime="{{ page.event_date }}">{{ page.event_date | date: '%Y년 %m월 %d일' }}</time>{% if page.starts_at %} {{ page.starts_at | date: '%H:%M' }}{% if page.ends_at %}–{{ page.ends_at | date: '%H:%M' }}{% endif %} (한국 시간){% endif %}</dd></div>
     {% if page.venue %}<div><dt>장소</dt><dd>{{ page.venue | escape }}</dd></div>{% endif %}
+    {% if page.event_status == 'scheduled' and page.event_date >= today and page.registration.url == nil %}
+      <div><dt>신청</dt><dd>등록된 신청 링크가 없습니다. <a href="https://discuss.pytorch.kr/c/announce/13">공지 확인&nbsp;↗</a></dd></div>
+    {% endif %}
     {% if page.organizers.size > 0 %}<div><dt>주최</dt><dd>{{ page.organizers | join: ', ' | escape }}</dd></div>{% endif %}
     {% if page.co_organizers.size > 0 %}<div><dt>공동 주관</dt><dd>{{ page.co_organizers | join: ', ' | escape }}</dd></div>{% endif %}
     {% if page.hosts.size > 0 %}<div><dt>호스트</dt><dd>{{ page.hosts | join: ', ' | escape }}</dd></div>{% endif %}

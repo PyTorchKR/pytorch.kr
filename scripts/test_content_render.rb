@@ -9,10 +9,10 @@ root = File.expand_path('..', __dir__)
 Dir.mktmpdir('pytorchkr-render-') do |dir|
   %w[_layouts _includes _events _groups _projects _data events projects groups].each { |name| FileUtils.mkdir_p(File.join(dir, name)) }
   %w[event activity].each { |name| FileUtils.cp(File.join(root, "_layouts/#{name}.html"), File.join(dir, '_layouts')) }
-  %w[session content_links event_list event_status event_search home_activity activity_card section_hero main_menu mobile_menu dropdown_links open_graph_and_meta activity_directory activity_relations event_navigation material_list].each { |name| FileUtils.cp(File.join(root, "_includes/#{name}.html"), File.join(dir, '_includes')) }
+  %w[session session_links content_links event_list event_status event_search home_activity activity_card section_hero nav main_menu mobile_menu dropdown_links footer open_graph_and_meta activity_directory activity_relations event_navigation material_list].each { |name| FileUtils.cp(File.join(root, "_includes/#{name}.html"), File.join(dir, '_includes')) }
   File.write(File.join(dir, '_layouts/general.html'), '{% if page.hero_image %}{% include section_hero.html %}{% endif %}{{ content }}')
-  File.write(File.join(dir, '_layouts/default.html'), '{{ content }}{% include main_menu.html %}{% include mobile_menu.html %}')
-  File.write(File.join(dir, '_includes/quick_start_module.html'), '')
+  File.write(File.join(dir, '_layouts/default.html'), '{% include nav.html %}{{ content }}{% include footer.html %}')
+  %w[quick_start_module analytics footer_scripts].each { |name| File.write(File.join(dir, "_includes/#{name}.html"), '') }
   FileUtils.cp(File.join(root, 'index.html'), dir)
   File.write(File.join(dir, 'all-events.html'), "---\n---\n{% include event_list.html limit=20 %}")
   File.write(File.join(dir, 'metadata.html'), "---\n---\n{% include open_graph_and_meta.html %}")
@@ -22,6 +22,7 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
     4.times do |i|
       data = { 'uid' => "#{name}-#{i}", 'title' => "#{name} #{i}", 'summary' => 'Fixture', 'order' => i, 'featured' => i < 3, 'group_type' => (i == 3 ? 'series' : 'community') }
       data['group_ids'] = ['groups-0'] if name == 'projects' && i == 0
+      data['action'] = { 'title' => 'Join', 'url' => "https://example.org/join/#{name}", 'description' => 'First step' } if i == 0
       File.write(File.join(dir, "_#{name}/#{name}-#{i}.md"), data.to_yaml + "---\n")
     end
     File.write(File.join(dir, "_#{name}/hidden.md"), { 'title' => 'Hidden activity', 'published' => false }.to_yaml + "---\n")
@@ -44,7 +45,7 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
   write.call('draft-secret', { 'published' => false, 'sessions' => [session], 'group_ids' => ['groups-0'] })
   write.call('limited', { 'event_date' => '2000-01-01', 'event_status' => 'held', 'recording' => 'limited' })
   write.call('no-media', { 'event_date' => '2099-11-01', 'sessions' => [{ 'uid' => 'talk', 'title' => 'No media' }] })
-  write.call('slides-only', { 'event_date' => '2000-01-01', 'sessions' => [{ 'uid' => 'talk', 'title' => 'Slides only', 'slides' => { 'state' => 'public', 'url' => 'https://example.org/slides-only.pdf' } }] })
+  write.call('slides-only', { 'event_date' => '2000-01-01', 'sessions' => [{ 'uid' => 'talk', 'title' => 'Slides only', 'speakers' => [{ 'name' => 'Past speaker' }], 'slides' => { 'state' => 'public', 'url' => 'https://example.org/slides-only.pdf' } }] })
   write.call('private', { 'sessions' => [{ 'uid' => 'talk', 'title' => 'Private talk', 'video' => { 'state' => 'private' }, 'slides' => { 'state' => 'private' } }] })
   Jekyll::Site.new(Jekyll.configuration(config)).process
   read = ->(uid) { File.read(File.join(dir, "_site/events/#{uid}/index.html")) }
@@ -68,6 +69,8 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
   end
   %w[cancelled past-unconfirmed not-open early-closed].each { |uid| assert.call(!read.call(uid).include?('참가 신청하기'), "#{uid}: invalid signup CTA") }
   assert.call(read.call('past-unconfirmed').include?('지난 일정'), 'past date inferred as held')
+  assert.call(read.call('no-media').include?('등록된 신청 링크가 없습니다'), 'unannounced registration missing')
+  %w[future cancelled postponed limited].each { |uid| assert.call(!read.call(uid).include?('등록된 신청 링크가 없습니다'), "#{uid}: misleading signup status") }
   assert.call(read.call('limited').include?('음성이 녹음되지'), 'audio failure notice missing')
   %w[no-media private].each { |uid| assert.call(!read.call(uid).include?('YouTube에서 보기') && !read.call(uid).include?('slides.pdf'), "#{uid}: media button leaked") }
   assert.call(read.call('private').include?('비공개'), 'private state notice missing')
@@ -80,6 +83,9 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
   assert.call(index.include?('id="past"') && index.include?('id="series"'), 'archive or series navigation anchor missing')
   assert.call(archive.include?('/events/slides-only/#sessions') && read.call('slides-only').include?('id="sessions"'), 'archive shortcut to slides missing')
   assert.call(archive.include?('발표자료 1건') && !archive.include?('영상 1건'), 'archive advertises a missing video')
+  assert.call(archive.include?('/preview/events/slides-only/#session-talk') && archive.include?('Past speaker'), 'archive speaker shortcut missing')
+  assert.call(materials.scan('data-media="video"').size == 1 && materials.scan('data-media="slides"').size == 2, 'public media links missing or duplicated')
+  assert.call(materials.include?('watch?v=aV2lNdf1UHc&amp;t=90s') && materials.include?('발표자료 PDF · 10.0 MB'), 'direct media links lost format or start time')
   assert.call(upcoming.include?('영상 1건 · 발표자료 1건'), 'paired video and slides not labeled')
   assert.call(!archive.include?('/events/limited/#sessions'), 'empty materials shortcut')
   %w[future slides-only].each do |uid|
@@ -98,6 +104,7 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
   assert.call(series.include?('/groups/groups-3/') && !series.include?('/groups/groups-0/'), 'event series mixed with community groups')
   assert.call(!index.include?('draft-secret') && !File.exist?(File.join(dir, '_site/events/draft-secret/index.html')), 'unpublished event leaked')
   home = File.read(File.join(dir, '_site/index.html'))
+  assert.call(home.include?('https://tutorials.pytorch.kr/beginner/basics/intro.html') && home.include?('/preview/get-started/locally/'), 'learning and installation paths missing')
   project_section = home.match(/id="home-projects">(.*?)<\/section>/m)[1]
   featured = project_section.scan(/<article [^>]+>.*?<\/article>/m).reject { |row| row.match?(/<article [^>]+ hidden>/) }
   assert.call(featured.size == 3, 'homepage must show three public projects by default')
@@ -127,7 +134,14 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
   assert.call(upcoming_dates == upcoming_dates.sort, 'homepage upcoming events are not chronological')
   navigation = home.scan(/<nav class="main-menu".*?<\/nav>/m)
   assert.call(navigation.size == 2, 'desktop or mobile navigation missing')
+  footer = home.match(/<nav class="footer-links-wrapper".*?<\/nav>/m)[0]
   navigation.each do |menu|
+    assert.call(menu.scan(/href="([^"]+)"/) == footer.scan(/href="([^"]+)"/), 'header and footer destinations differ')
+    { 'learn' => '/get-started/locally/', 'join' => '/groups/', 'contribute' => '/projects/all/', 'library' => '/events/materials/', 'news' => '/blog', 'about' => '/#activity' }.each do |key, path|
+      panel = menu.match(/id="(?:desktop|mobile)-menu-#{key}".*?<\/div>/m)
+      assert.call(panel && panel[0].include?("href=\"/preview#{path}\""), "#{key}: missing task destination")
+    end
+    assert.call(menu.scan('class="nav-hint"').size == 6 && menu.include?('class="nav-action" href="https://discuss.pytorch.kr/c/qna/5"'), 'menu hints or direct help link missing')
     %w[projects groups events events/materials events/archive].each { |name| assert.call(menu.include?("href=\"/preview/#{name}/\""), "#{name} direct navigation missing") }
     assert.call(menu.include?('/preview/#activity') && menu.include?('/preview/events/#series'), 'overview or series shortcut absent')
     assert.call(!menu.include?('/projects/projects-') && !menu.include?('/groups/groups-'), 'detail links mixed into global navigation')
@@ -135,6 +149,8 @@ Dir.mktmpdir('pytorchkr-render-') do |dir|
   %w[projects groups].each do |collection|
     listing = File.read(File.join(dir, "_site/#{collection}/index.html"))
     all = File.read(File.join(dir, "_site/#{collection}/all/index.html"))
+    detail = File.read(File.join(dir, "_site/#{collection}/#{collection}-0/index.html"))
+    assert.call(detail.include?('First step') && [listing, all, detail, home].all? { |html| html.include?("https://example.org/join/#{collection}") }, "#{collection}: participation route missing")
     assert.call(listing.include?("/#{collection}/#{collection}-0/") && !listing.include?("/#{collection}/#{collection}-3/"), 'featured selection ignored')
     assert.call(all.include?("/#{collection}/#{collection}-3/") && !all.include?('Hidden activity'), 'archive dropped a public record or leaked a draft')
     assert.call(!home.include?("menu-#{collection}"), 'individual activities remain in global dropdowns')

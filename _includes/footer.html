@@ -1,44 +1,22 @@
-<div class="container-fluid docs-tutorials-resources">
-  <div class="container">
-    <div class="row">
-      <div class="col-md-4 text-center">
-        <h2>PyTorchKorea @ GitHub</h2>
-        <p>파이토치 한국 사용자 모임을 GitHub에서 만나보세요.</p>
-        <a class="with-right-arrow" href="{{ site.external_urls.repo_org }}">GitHub로 이동</a>
-      </div>
-
-      <div class="col-md-4 text-center">
-        <h2>한국어 튜토리얼</h2>
-        <p>한국어로 번역 중인 파이토치 튜토리얼을 만나보세요.</p>
-        <a class="with-right-arrow" href="{{ site.external_urls.site_tutorials }}">튜토리얼로 이동</a>
-      </div>
-
-      <div class="col-md-4 text-center">
-        <h2>한국어 커뮤니티</h2>
-        <p>다른 사용자들과 의견을 나누고, 도와주세요!</p>
-        <a class="with-right-arrow" href="{{ site.external_urls.site_community }}">커뮤니티로 이동</a>
-      </div>
-    </div>
-  </div>
-</div>
-
 <footer class="site-footer">
   <div class="container footer-container">
     <div class="footer-logo-wrapper">
-      <a href="{{ site.url }}{{ site.baseurl }}" class="footer-logo"></a>
+      <a href="{{ '/' | relative_url }}" class="footer-logo" aria-label="PyTorchKR 홈"></a>
+      <a href="{{ site.external_urls.site_community }}">한국어 포럼 ↗</a>
+      <a href="{{ '/contributors/' | relative_url }}">기여해주신 분들</a>
     </div>
-
-    <div class="footer-links-wrapper">
-      <div class="footer-links-col">
-        <ul>
-          <li class="list-title"><a href="{{ site.baseurl }}">파이토치 한국 사용자 모임</a></li>
-          <li><a href="{{ site.baseurl }}/about">사용자 모임 소개</a></li>
-          <li><a href="{{ site.baseurl }}/contributors">기여해주신 분들</a></li>
-          <li><a href="{{ site.baseurl }}/resources">리소스</a></li>
-          <li><a href="{{ site.baseurl }}/coc">행동 강령</a></li>
-        </ul>
-      </div>
-    </div>
+    <nav class="footer-links-wrapper" id="site-menu" aria-label="전체 메뉴" tabindex="-1">
+      {% for item in site.data.navigation.main_menu %}
+        {% if item.dropdown_items %}
+          <div class="footer-links-col">
+            <strong>{{ item.title }}</strong>
+            <div>{% include dropdown_links.html item=item %}</div>
+          </div>
+        {% else %}
+          <a class="footer-question" href="{{ item.url | escape }}">{{ item.title }} ↗</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
 
     <div class="trademark-disclaimer">
       <ul>

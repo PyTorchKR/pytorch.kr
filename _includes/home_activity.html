@@ -15,7 +15,7 @@
     {% for talk in talks %}
       {% assign talk_count = talk_count | plus: 1 %}
       <a class="activity-link" href="{{ entry.url | relative_url }}#session-{{ talk.uid }}" data-result="{{ entry.event_date }} {{ related | escape }}"{% unless forloop.first and presentation_events <= 3 %} hidden{% endunless %}>
-        <span class="result-info">{% if talk.video.state == 'public' %}영상{% endif %}{% if talk.slides.state == 'public' %} 발표자료{% endif %}</span>
+        <span class="result-info">{% if talk.video.state == 'public' %}영상{% endif %}{% if talk.slides.state == 'public' %} 발표자료 {{ talk.slides.format | upcase | escape }}{% endif %}</span>
         <span>{{ talk.title | escape }} <small>{% if talk.speakers.size > 0 %}{{ talk.speakers | map: 'name' | join: ', ' | escape }} · {% endif %}{{ entry.title | escape }}</small></span>
       </a>
     {% endfor %}

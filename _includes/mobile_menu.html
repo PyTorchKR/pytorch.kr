@@ -3,19 +3,7 @@
     <a class="header-logo" href="{{ '/' | relative_url }}" aria-label="PyTorchKR 홈"></a>
     <button type="button" class="main-menu-close-button" data-behavior="close-mobile-menu" aria-label="메뉴 닫기"></button>
   </div></div></div>
-  <div class="mobile-main-menu-links-container"><nav class="main-menu" aria-label="모바일 주 메뉴"><ul>
-    {% for item in site.data.navigation.main_menu %}
-      <li class="main-menu-item{% if active_navigation == item.key %} active{% endif %}">
-        {% if item.has_dropdown %}
-          <button type="button" class="mobile-nav-toggle" aria-label="{{ item.title }}" aria-expanded="false" aria-controls="mobile-menu-{{ item.key }}">{{ item.title }}</button>
-          <ul id="mobile-menu-{{ item.key }}" class="mobile-submenu" hidden>
-            {% include dropdown_links.html item=item mobile=true %}
-          </ul>
-        {% else %}
-          {% if item.url_type == 'baseurl' %}{% assign final_url = item.url | relative_url %}{% elsif item.url_type == 'external_urls' %}{% assign final_url = site.external_urls[item.url_key] %}{% else %}{% assign final_url = item.url %}{% endif %}
-          <a href="{{ final_url }}"{% if active_navigation == item.key %} aria-current="true"{% endif %}{% if item.target %} target="{{ item.target }}" rel="noopener"{% endif %}>{{ item.title }}</a>
-        {% endif %}
-      </li>
-    {% endfor %}
-  </ul></nav></div>
+  <div class="mobile-main-menu-links-container">
+    {% include main_menu.html mobile=true %}
+  </div>
 </div>

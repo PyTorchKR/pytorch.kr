@@ -16,7 +16,7 @@ function anchorFixture(tabindex) {
     focus: () => { document.activeElement = target; }
   };
   const document = { title: 'Page', getElementById: (id) => id === 'main-content' ? target : null };
-  const window = { document, location: { hash: '', pathname: '/events/' }, history: { pushState() {} } };
+  const window = { document, location: { hash: '', pathname: '/events/', search: '?q=HBM' }, history: { pushState(state, title, url) { document.url = url; } } };
   const $ = () => ({
     ready: (fn) => fn(),
     on: (event, selector, fn) => { if (event === 'click') delegate = fn; },
@@ -45,6 +45,7 @@ test('an anchor click from a child element moves keyboard focus to the destinati
   const fixture = anchorFixture();
   assert.equal(fixture.click('#main-content'), true);
   assert.equal(fixture.document.activeElement, fixture.target);
+  assert.equal(fixture.document.url, '/events/?q=HBM#main-content');
   assert.equal(fixture.target.tabindex, '-1');
 });
 
@@ -68,6 +69,7 @@ test('registration links expire in an already open page', () => {
   };
   vm.runInNewContext(source('community-content.js'), {
     document: { querySelectorAll: () => link.dataset.registrationCloses ? [link] : [] },
+    window: { location: { hash: '' } },
     Date: { now: () => now, parse: Date.parse },
     setInterval: (fn) => { tick = fn; }
   });
@@ -78,4 +80,14 @@ test('registration links expire in an already open page', () => {
   assert.equal(link.textContent, '참가 안내 보기 →');
   assert.equal(link.classList.has('content-button-secondary'), true);
   assert.equal(link.dataset.registrationCloses, undefined);
+});
+
+test('the session return link restores only material filters and the original target', () => {
+  const link = { href: 'https://example.org/events/materials/#material-example--talk' };
+  vm.runInNewContext(source('community-content.js'), {
+    document: { getElementById: id => id === 'session-talk' && { querySelector: () => link }, querySelectorAll: () => [] },
+    window: { location: { hash: '#session-talk', search: '?q=HBM+2026&media=video&extra=skip' } },
+    URL, URLSearchParams, setInterval() {}
+  });
+  assert.equal(link.href, 'https://example.org/events/materials/?q=HBM+2026&media=video#material-example--talk');
 });

@@ -32,11 +32,16 @@ var mobileMenu = {
       var link = event.target.closest('a');
       if (link && link.hash && link.origin === window.location.origin && link.pathname === window.location.pathname) close();
     });
-    dialog.querySelectorAll('.mobile-nav-toggle').forEach(function (button) {
+    var toggles = dialog.querySelectorAll('.mobile-nav-toggle');
+    toggles.forEach(function (button) {
       button.addEventListener('click', function () {
-        var panel = document.getElementById(button.getAttribute('aria-controls'));
-        panel.hidden = !panel.hidden;
-        button.setAttribute('aria-expanded', String(!panel.hidden));
+        var open = button.getAttribute('aria-expanded') === 'false';
+        toggles.forEach(function (toggle) {
+          var expanded = open && toggle === button;
+          document.getElementById(toggle.getAttribute('aria-controls')).hidden = !expanded;
+          toggle.setAttribute('aria-expanded', String(expanded));
+        });
+        if (open) button.parentElement.scrollIntoView({ block: 'nearest' });
       });
     });
     dialog.addEventListener('keydown', function (event) {

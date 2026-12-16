@@ -8,7 +8,7 @@
   margin-bottom: 0;
 
   @include desktop {
-    padding-top: rem(80px);
+    padding-top: rem(48px);
   }
 
   p {
@@ -69,129 +69,57 @@
   }
 }
 
-.docs-tutorials-resources {
-  background-color: $slate;
-  color: $white;
-  padding-top: rem(40px);
-  padding-bottom: rem(40px);
-
-  @include desktop {
-    padding-top: rem(66px);
-    padding-bottom: 4.09rem;
-  }
-
-  h2 {
-    font-size: rem(24px);
-    letter-spacing: -0.25px;
-    text-transform: none;
-    margin-bottom: 0.25rem;
-
-    @include desktop {
-      margin-bottom: rem(20px);
-    }
-  }
-
-  .col-md-4 {
-    margin-bottom: rem(32px);
-    @include desktop {
-      margin-bottom: 0;
-    }
-  }
-
-  .with-right-arrow {
-    margin-left: 12px;
-    background-position: top 3px right 11px;
-
-    @include desktop {
-      background-position: top 6px right 11px;
-    }
-
-    &:hover {
-      background-image: url($baseurl + "/assets/images/chevron-right-white.svg");
-    }
-  }
-
-  p {
-    font-size: rem(16px);
-    line-height: rem(24px);
-    letter-spacing: 0.22px;
-    color: #A0A0A1;
-    margin-bottom: rem(8px);
-
-    @include desktop {
-      margin-bottom: rem(20px);
-    }
-  }
-
-  a {
-    font-size: rem(18px);
-    color: mix($white, $orange, 20%);
-    &:hover {
-      color: $white;
-    }
-  }
-}
-
 .footer-container {
-  position: relative;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px 40px;
+  .trademark-disclaimer { grid-column: 1 / -1; border-top: 1px solid $slate; }
+  .trademark-disclaimer li { line-height: 1.6; color: $smoky_grey; }
 }
 
 .footer-logo-wrapper {
-  @include desktop {
-    position: absolute;
-    top: 0;
-    left: $site_horizontal_padding;
-  }
-}
-
-.footer-logo {
-  background-image: url($baseurl + "/assets/images/logo-ko-square-dark.svg");
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 100px 100px;
-  display: block;
-  height: 130px;
-  width: 100px;
-  margin-bottom: rem(45px);
-
-  @include desktop {
-    background-size: 100px 100px;
-    height: 130px;
-    width: 100px;
-    margin-bottom: 0;
+  color: $smoky_grey;
+  font-size: 15px;
+  a { display: block; padding: 6px 0; }
+  .footer-logo {
+    background: url($baseurl + "/assets/images/logo-ko-square-dark.svg") left center / contain no-repeat;
+    height: 90px;
+    margin: 12px 0 20px;
   }
 }
 
 .footer-links-wrapper {
-  display: flex;
-  flex-wrap: wrap;
-  border-bottom: 1px solid white;
-
-  @include desktop {
-    flex-wrap: initial;
-    justify-content: flex-end;
+  color: $smoky_grey;
+  font-size: 15px;
+  scroll-margin-top: 100px;
+  .footer-question { display: inline-block; color: mix($white, $orange, 35%); padding: 12px 0; }
+}
+.footer-links-col {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid $slate;
+  strong { color: $white; font-weight: 400; font-size: 16px; }
+  div { display: flex; flex-wrap: wrap; gap: 0 22px; }
+  a { padding: 5px 0; word-break: keep-all; }
+}
+@media (max-width: 991px) {
+  .footer-container { display: block; }
+  .footer-logo-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    .footer-logo { margin: 0; height: 64px; width: 64px; }
   }
 }
-
-.footer-links-col {
-  margin-bottom: rem(60px);
-  width: 50%;
-
-  @include desktop {
-    margin-bottom: 0;
-    width: 15%;
-    margin-right: 23px;
-
-    &.follow-us-col {
-      width: 18%;
-      margin-right: 0;
-    }
-  }
-
-  @include small-desktop {
-    width: 58%;
-    margin-right: 30px;
-  }
+@media (max-width: 575px) {
+  .footer-logo-wrapper { font-size: 14px; gap: 10px; }
+  .footer-links-col { display: block; padding: 12px 0; }
+  .footer-links-col div { gap: 0 16px; }
+  .footer-links-col strong { display: block; margin-bottom: 4px; }
 }
 
 .footer-social-icons {
