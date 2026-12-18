@@ -82,7 +82,7 @@ API 안정성: Unstable
 분산 처리의 핵심 구성 요소에서 TLS를 켤 수 있는 선택적(opt-in) 플래그를 추가했습니다. torchrun과 `init_process_group`이 랑데부(rendezvous)에 쓰는 키-값 저장소인 TCPStore는 지금까지 늘 인증되지 않은 평문(plaintext)을 보냈습니다. 2.16에서는 상호 인증서 인증(mutual certificate authentication)이나 TLS 1.3 사전 공유 키(pre-shared key)로 이 트래픽을 TLS로 암호화할 수 있습니다. TLS는 키워드 인자나 `TORCH_TCPSTORE_TLS_{CERT,KEY,CA}` 환경 변수로 설정합니다.
 > We’ve added opt-in flags to enable TLS in key components of distributed. TCPStore, the key-value store that torchrun and `init_process_group` use for rendezvous, has always sent unauthenticated plaintext. In 2.16 it can encrypt that traffic with TLS, either with mutual certificate authentication or with TLS 1.3 pre-shared keys. TLS is configured through keyword arguments or the `TORCH_TCPSTORE_TLS_{CERT,KEY,CA}` environment variables.
 
-NCCL 2.32.3은 자체 TCP 소켓을 TLS 1.3 사전 공유 키로 암호화할 수 있습니다. 이 기능은 `ProcessGroupNCCL.Options.encryption_psk`로 사용할 수 있습니다. NCCL은 기본적으로 TLS 지원 없이 빌드되므로, 이 기능을 켜려면 `TLS_BACKEND=OPENSS3`으로 NCCL을 소스에서 컴파일해야 합니다(자세한 정보는 [여기](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/setup.html#building-with-tls-support)에서 볼 수 있습니다). (옮긴이 주: 원문 표기를 그대로 옮겼습니다. 링크한 NCCL 문서에 따르면 `TLS_BACKEND`에 허용되는 값은 `OPENSSL3`입니다.) 이 기능은 RDMA/NVLink 트래픽은 암호화하지 않습니다.
+NCCL 2.32.3은 자체 TCP 소켓을 TLS 1.3 사전 공유 키로 암호화할 수 있습니다. 이 기능은 `ProcessGroupNCCL.Options.encryption_psk`로 사용할 수 있습니다. NCCL은 기본적으로 TLS 지원 없이 빌드되므로, 이 기능을 켜려면 `TLS_BACKEND=OPENSS3`으로 NCCL을 소스에서 컴파일해야 합니다(자세한 정보는 [여기](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/setup.html#building-with-tls-support)에서 볼 수 있습니다). (옮긴이 주: 링크한 NCCL 문서에 따르면 올바른 값은 `OPENSSL3`입니다.) 이 기능은 RDMA/NVLink 트래픽은 암호화하지 않습니다.
 > NCCL 2.32.3 can encrypt its own TCP sockets with a TLS 1.3 pre-shared key. This is exposed via `ProcessGroupNCCL.Options.encryption_psk`. NCCL builds without TLS support by default so will require compiling NCCL from source with TLS\_BACKEND=OPENSS3 to enable this (more information available [here](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/setup.html#building-with-tls-support)). This does not encrypt RDMA/nvlink traffic.
 
 API 안정성: Unstable
@@ -198,7 +198,7 @@ ROCm 휠이 ROCm 10.1과 10.2로 옮겨 가며, 2.15의 7.14 및 10.0 휠을 대
 트리 외부(out-of-tree, PrivateUse1) 가속기(NPU, Spyre, Cambricon 포함)가 컴파일러 스택 전반에서 지원됩니다:
 
 - **AOTInductor:** 이 백엔드들이 AOTInductor 패키지를 불러올 수 있습니다. 모델 런타임은 백엔드가 즉시 실행(eager) 모드용으로 이미 등록한 연산을 재사용하며, 각 백엔드는 자기 디바이스에서 어떤 ATen 연산에 C 심(shim)이 있는지 선언할 수 있습니다.
-- **CUDA 그래프 트리(CUDA Graph Trees):** 백엔드 인터페이스가 추가되어, 트리 외부 가속기가 제어 흐름은 재사용하고 그래프 및 할당자(allocator) 관련 연산만 제공하면 됩니다.
+- **CUDA 그래프 트리(CUDA Graph Trees):** 백엔드 인터페이스가 추가되어, 트리 외부 가속기가 CUDA 그래프 트리의 제어 흐름을 재사용하고 그래프 및 할당자(allocator) 관련 연산만 제공하면 됩니다.
 - **그 밖의 영역:** FlexAttention이 PrivateUse1 디바이스를 받아들이고, Dynamo가 트리 외부 백엔드의 `current_stream`을 인식하며, capturable 옵티마이저 감지도 이 백엔드들을 인식합니다.
 
 > Out-of-tree (PrivateUse1) accelerators (including NPU, Spyre, Cambricon) gain support across the compiler stack:
@@ -246,7 +246,7 @@ API 안정성: Unstable
 
 ### AOTInductor 모델을 위한 CUDA 그래프 / CUDA Graphs for AOTInductor Models
 
-AOTInductor 런타임에는 모델을 CUDA 그래프로 실행하는 기본 제공 방법이 없었습니다. CUDA 그래프 실행은 CPU 오버헤드가 성능을 제한하는 AOTInductor 컴파일 모델에서 가장 중요합니다. 2.16에서는 `aot_inductor.cudagraphs` 옵션이 모델을 올바르게 캡처하고 재생할 수 있는지 컴파일 시점에 검사합니다. 그럴 수 없으면 이유와 소스 위치를 알려 주며 컴파일이 실패합니다. 모델 인스턴스마다 자체 CUDA 그래프 관리자를 가지며, `AOTIModelPackageLoader`와 `aoti_load_package`가 반환한 모델의 `run_with_lazy_cuda_graphs`가 이 관리자를 통해 추론을 실행합니다. C API에는 `AOTInductorModelContainerRunWithLazyCudaGraphs`가 추가됩니다. ROCm은 아직 지원하지 않습니다.
+AOTInductor 런타임에는 모델을 CUDA 그래프로 실행하는 기본 제공 방법이 없었습니다. CUDA 그래프 실행은 CPU 오버헤드가 성능을 제한하는 AOTInductor 컴파일 모델에서 가장 중요합니다. 2.16에서는 `aot_inductor.cudagraphs` 옵션이 모델을 올바르게 캡처하고 재생할 수 있는지 컴파일 시점에 검사합니다. 그럴 수 없으면 이유와 소스 위치를 알려 주며 컴파일이 실패합니다. 모델 인스턴스마다 자체 CUDA 그래프 관리자를 가지며, `AOTIModelPackageLoader`, 그리고 `aoti_load_package`가 반환한 모델에서 `run_with_lazy_cuda_graphs`를 호출하면 이 관리자를 통해 추론이 실행됩니다. C API에는 `AOTInductorModelContainerRunWithLazyCudaGraphs`가 추가됩니다. ROCm은 아직 지원하지 않습니다.
 > AOTInductor’s runtime had no built-in way to run a model through CUDA graphs. This matters most for AOTInductor-compiled models where CPU overhead limits performance. In 2.16, the `aot_inductor.cudagraphs` option checks at compile time that the model can be captured and replayed correctly. If it cannot, compilation fails with the reason and source location. Each model instance gets its own CUDA graph manager, and `run_with_lazy_cuda_graphs` on `AOTIModelPackageLoader` and on the model returned by `aoti_load_package` runs inference through it. The C API adds `AOTInductorModelContainerRunWithLazyCudaGraphs`. ROCm is not supported yet.
 
 API 안정성: Unstable
