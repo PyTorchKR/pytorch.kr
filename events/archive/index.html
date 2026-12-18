@@ -1,0 +1,14 @@
+---
+layout: general
+community_page: true
+navigation_key: materials
+title: 지난 행사
+summary: 세미나, 밋업, 컨퍼런스의 발표와 후기를 최신순으로 모았습니다.
+hero_image: /assets/images/about-background.jpg
+---
+{% include event_navigation.html %}
+<section class="event-directory">
+  <h2 class="visually-hidden">행사 기록</h2>
+  {% include event_search.html label='행사 검색' placeholder='행사명, 모임, 발표자, 연도' %}
+  {% include event_list.html period='past' %}
+</section>

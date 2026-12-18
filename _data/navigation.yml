@@ -1,69 +1,92 @@
 main_menu:
-  - title: "배우기"
-    key: "get-started"
-    has_dropdown: true
+  - title: 배우기
+    hint: 설치 · 튜토리얼
+    key: learn
+    sections: [get-started, features]
     dropdown_items:
-      - title: "PyTorch 시작하기"
-        url: "/get-started/locally/"
-        url_type: "baseurl"
-        external: false
-      - title: "기본 익히기"
-        url: "https://tutorials.pytorch.kr/beginner/basics/intro.html"
-        external: false
-        target: "_self"
-      - title: "한국어 튜토리얼"
-        url: "https://tutorials.pytorch.kr"
-        external: false
-        target: "_self"
-      - title: "한국어 모델 허브"
-        url: "/hub"
-        url_type: "baseurl"
-        external: false
-      - title: "Official Tutorials"
-        url: "https://docs.pytorch.org/tutorials/"
-        external: true
-        target: "_blank"
+      - title: PyTorch 기본 익히기
+        url: https://tutorials.pytorch.kr/beginner/basics/intro.html
+      - title: PyTorch 설치 안내
+        url: /get-started/locally/
+      - title: 한국어 튜토리얼
+        url: https://tutorials.pytorch.kr
+      - title: PyTorch 주요 기능
+        url: /features/
+      - title: 공식 튜토리얼 (영문)
+        url: https://docs.pytorch.org/tutorials/
 
-  - title: "블로그"
-    key: "blog"
-    url: "/blog"
-    url_type: "baseurl"
-    has_dropdown: false
-
-  - title: "문서"
-    key: "docs"
-    has_dropdown: true
+  - title: 참여하기
+    hint: 모임 · 스터디 · 행사
+    key: join
+    sections: [groups, events]
     dropdown_items:
-      - title: "PyTorch API"
-        url: "https://docs.pytorch.org/docs/"
-        external: true
-        target: "_blank"
-      - title: "Domain API 소개"
-        url: "/domains"
-        url_type: "baseurl"
-        external: false
-      - title: "한국어 튜토리얼"
-        url: "https://tutorials.pytorch.kr"
-        external: false
-        target: "_self"
-      - title: "Official Tutorials"
-        url: "https://docs.pytorch.org/tutorials/"
-        external: true
-        target: "_blank"
+      - title: 모임·스터디 찾기
+        url: /groups/
+      - title: 행사 일정과 참가 안내
+        url: /events/
+      - title: 행사 시리즈
+        url: /events/#series
+      - title: 모집·행사 공지
+        url: https://discuss.pytorch.kr/c/announce/13
 
-  - title: "커뮤니티"
-    key: "community"
-    has_dropdown: true
+  - title: 기여하기
+    hint: 프로젝트 · 번역
+    key: contribute
+    sections: [projects]
     dropdown_items:
-      - title: "한국어 커뮤니티"
-        url: "https://discuss.pytorch.kr/"
-        external: false
-        target: "_self"
-      - title: "개발자 정보"
-        url: "/resources/"
-        url_type: "baseurl"
-        external: false
-      - title: "Landscape"
-        url: "https://landscape.pytorch.org/"
-        external: true
-        target: "_blank"
+      - title: 전체 프로젝트와 기여 방법
+        url: /projects/all/
+      - title: 주요 프로젝트 소개
+        url: /projects/
+      - title: 프로젝트를 만드는 모임
+        url: /projects/#makers
+      - title: PyTorchKR GitHub
+        url: https://github.com/PyTorchKR
+
+  - title: 자료 찾기
+    hint: 지난 행사 · 발표 · 문서
+    key: library
+    sections: [materials, hub, domains, resources]
+    dropdown_items:
+      - title: 발표 영상·자료
+        url: /events/materials/
+      - title: 지난 행사와 후기
+        url: /events/archive/
+      - title: 한국어 모델 허브
+        url: /hub
+      - title: PyTorch API 문서 (영문)
+        url: https://docs.pytorch.org/docs/
+      - title: 도메인 API 소개
+        url: /domains
+      - title: 개발자 자료 모음
+        url: /resources/
+      - title: PyTorch 공식 생태계
+        url: https://landscape.pytorch.org/
+
+  - title: 소식 보기
+    hint: 블로그 · 포럼
+    key: news
+    sections: [blog, news]
+    dropdown_items:
+      - title: 기술 블로그
+        url: /blog
+      - title: 포럼 최신 글
+        url: https://discuss.pytorch.kr/latest
+      - title: AI/ML 소식
+        url: https://discuss.pytorch.kr/c/news/14
+
+  - title: PyTorchKR 소개
+    hint: 활동 현황 · 행동 강령
+    key: about
+    sections: [about, coc, contributors]
+    dropdown_items:
+      - title: 활동 현황과 통합 검색
+        url: /#activity
+      - title: 한국 사용자 모임 소개
+        url: /about/
+      - title: 행동 강령
+        url: /coc/
+
+  - title: 질문하기
+    key: questions
+    url: https://discuss.pytorch.kr/c/qna/5

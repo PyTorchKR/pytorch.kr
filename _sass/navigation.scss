@@ -15,6 +15,7 @@
   width: 100%;
   z-index: 9999;
 
+  &.homepage-header,
   &.blog-header,
   &.blog-detail-header,
   &.resources-header,
@@ -66,12 +67,9 @@
 }
 
 .main-menu-open-button {
-  background-image: url($baseurl + "/assets/images/icon-menu-dots.svg");
-  background-position: center center;
-  background-size: 25px 7px;
-  background-repeat: no-repeat;
-  width: 25px;
-  height: 7px;
+  color: $white;
+  font-size: 16px;
+  padding: 0;
   position: absolute;
   right: 0;
   top: 20px;
@@ -188,7 +186,7 @@
   }
 
   ul li.active a {
-    color: $orange;
+    color: mix($white, $orange, 20%);
   }
 }
 
@@ -232,6 +230,7 @@
   }
 }
 
+.homepage-header,
 .blog-header,
 .blog-detail-header,
 .resources-header,
@@ -261,7 +260,7 @@
   }
 
   .main-menu-open-button {
-    background-image: url($baseurl + "/assets/images/icon-menu-dots-dark.svg");
+    color: $not_quite_black;
   }
 }
 
@@ -281,10 +280,6 @@
 
   .main-menu ul li a {
     color: $white;
-  }
-
-  .main-menu-open-button {
-    background-image: url($baseurl + "/assets/images/icon-menu-dots.svg");
   }
 }
 

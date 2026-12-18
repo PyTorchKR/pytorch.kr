@@ -1,0 +1,7 @@
+{% assign session = include.session %}
+{% if session.video.state == 'public' %}
+  <a data-media="video"{% unless include.compact %} class="content-button content-button-secondary"{% endunless %} href="https://www.youtube.com/watch?v={{ session.video.youtube_id | escape }}{% if session.video.start_seconds %}&amp;t={{ session.video.start_seconds }}s{% endif %}">{% if include.compact %}영상{% else %}YouTube에서 보기{% endif %} <span class="visually-hidden">{{ session.title | escape }}</span><span aria-hidden="true">↗</span></a>
+{% endif %}
+{% if session.slides.state == 'public' %}
+  <a data-media="slides"{% unless include.compact %} class="content-button content-button-secondary"{% endunless %} href="{{ session.slides.url | escape }}">발표자료{% if session.slides.format %} {{ session.slides.format | upcase | escape }}{% endif %}{% if session.slides.size_bytes %} · {{ session.slides.size_bytes | divided_by: 1048576.0 | round: 1 }} MB{% endif %} <span class="visually-hidden">{{ session.title | escape }}</span><span aria-hidden="true">↗</span></a>
+{% endif %}

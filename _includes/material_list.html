@@ -1,0 +1,26 @@
+{% assign events = site.events | where_exp: 'event', 'event.published != false' | sort: 'event_date' | reverse %}
+{% assign material_count = 0 %}
+{% for event in events %}
+  {% assign talks = event.sessions | where_exp: 'talk', 'talk.video.state == "public" or talk.slides.state == "public"' %}
+  {% unless talks.size > 0 %}{% continue %}{% endunless %}
+  {% assign material_count = material_count | plus: talks.size %}
+  <section class="material-event">
+    <header>
+      <p class="content-eyebrow">{{ event.event_date | date: '%Y.%m.%d' }}</p>
+      <h3><a href="{{ event.url | relative_url }}">{{ event.title | escape }}&nbsp;<span aria-hidden="true">→</span></a></h3>
+      {% include activity_relations.html item=event %}
+    </header>
+    <ul class="content-links">
+      {% for session in talks %}
+        <li id="material-{{ event.uid }}--{{ session.uid }}" tabindex="-1">
+          <a href="{{ event.url | relative_url }}#session-{{ session.uid }}">{{ session.title | escape }}</a>
+          <p class="event-meta">
+            {% if session.speakers.size > 0 %}<span>{{ session.speakers | map: 'name' | join: ', ' | escape }}</span>{% endif %}
+            {% include session_links.html session=session compact=true %}
+          </p>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endfor %}
+{% if material_count == 0 %}<p class="content-empty">등록된 공개 발표 영상·자료가 없습니다.</p>{% endif %}

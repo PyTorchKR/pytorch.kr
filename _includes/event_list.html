@@ -1,0 +1,69 @@
+{% assign events = site.events | where_exp: 'event', 'event.published != false' | sort: 'event_date' %}
+{% if include.period != 'upcoming' %}{% assign events = events | reverse %}{% endif %}
+{% assign today = site.time | date: '%Y-%m-%d' %}
+{% assign count = 0 %}
+<ul class="event-list{% if include.compact %} event-list-compact{% endif %}">
+  {% for event in events %}
+    {% if include.group %}{% unless event.group_ids contains include.group %}{% continue %}{% endunless %}{% endif %}
+    {% if include.project %}{% unless event.project_ids contains include.project %}{% continue %}{% endunless %}{% endif %}
+    {% if include.program and event.program != include.program %}{% continue %}{% endif %}
+    {% if include.period == 'upcoming' %}
+      {% if event.event_date < today or event.event_status != 'scheduled' %}{% continue %}{% endif %}
+    {% elsif include.period == 'changed' %}
+      {% if event.event_date < today %}{% continue %}{% endif %}
+      {% unless event.event_status == 'cancelled' or event.event_status == 'postponed' %}{% continue %}{% endunless %}
+    {% elsif include.period == 'past' %}
+      {% if event.event_date >= today %}{% continue %}{% endif %}
+    {% endif %}
+    {% if include.limit and count >= include.limit %}{% break %}{% endif %}
+    {% assign count = count | plus: 1 %}
+    <li class="event-row">
+      <time class="event-date" datetime="{{ event.event_date }}">{% if include.compact %}{{ event.event_date | date: '%Y.%m.%d' }}{% else %}<span>{{ event.event_date | date: '%Y' }}</span> {{ event.event_date | date: '%m.%d' }}{% endif %}</time>
+      <div class="event-row-content">
+        {% unless include.compact %}
+          <p class="event-meta"><span class="event-status">{% include event_status.html event=event %}</span>{% if event.starts_at %} {{ event.starts_at | date: '%H:%M' }}{% endif %}{% if event.venue %} · {{ event.venue | escape }}{% elsif event.format == 'online' %} · 온라인{% endif %}</p>
+        {% endunless %}
+        <h3><a href="{{ event.url | relative_url }}">{{ event.title | escape }}&nbsp;<span aria-hidden="true">→</span></a></h3>
+        {% if include.compact %}
+          {% if event.event_status != 'held' %}<p class="event-meta">{% include event_status.html event=event %}</p>{% endif %}
+        {% else %}
+          <p>{{ event.summary | escape }}</p>
+          {% if include.period == 'past' and event.sessions.size > 0 %}
+            {% capture speakers %}
+              {% for talk in event.sessions %}
+                {% if talk.speakers.size > 0 %}<a href="{{ event.url | relative_url }}#session-{{ talk.uid }}" aria-label="{{ talk.speakers | map: 'name' | join: ', ' | escape }} · {{ talk.title | escape }}">{{ talk.speakers | map: 'name' | join: ', ' | escape }}</a>{% endif %}
+              {% endfor %}
+            {% endcapture %}
+            {% assign speakers = speakers | strip %}
+            {% if speakers != '' %}<div class="event-speakers"><span>발표자</span> {{ speakers }}</div>{% endif %}
+          {% endif %}
+          {% include activity_relations.html item=event %}
+          {% assign videos = event.sessions | where_exp: 'talk', 'talk.video.state == "public"' %}
+          {% assign slides = event.sessions | where_exp: 'talk', 'talk.slides.state == "public"' %}
+          {% if videos.size > 0 or slides.size > 0 or event.related_links.size > 0 %}
+            <div class="event-shortcuts">
+              {% if videos.size > 0 or slides.size > 0 %}
+                <a href="{{ event.url | relative_url }}#sessions">{% if videos.size > 0 %}영상 {{ videos.size }}건{% endif %}{% if videos.size > 0 and slides.size > 0 %} · {% endif %}{% if slides.size > 0 %}발표자료 {{ slides.size }}건{% endif %} →</a>
+              {% endif %}
+              {% if event.related_links.size > 0 %}
+                {% assign recaps = event.related_links | where: 'kind', 'recap' %}
+                <a href="{{ event.url | relative_url }}#resources">{% if recaps.size > 0 %}행사 후기{% else %}관련 링크{% endif %} →</a>
+              {% endif %}
+            </div>
+          {% endif %}
+          {% if event.recording == 'limited' %}<p class="event-note">음성 녹음 문제로 영상 제공이 제한됩니다.</p>{% endif %}
+        {% endif %}
+      </div>
+    </li>
+  {% endfor %}
+</ul>
+{% if count == 0 %}
+  <p class="content-empty">
+    {% if include.period == 'upcoming' %}
+      등록된 예정 행사가 없습니다.
+      {% unless page.navigation_key == 'groups' %}<a href="{{ '/groups/' | relative_url }}">모임·스터디</a>와 {% endunless %}<a href="{{ '/events/materials/' | relative_url }}">발표 영상·자료</a>를 살펴보세요.
+    {% else %}
+      등록된 행사 기록이 없습니다.
+    {% endif %}
+  </p>
+{% endif %}

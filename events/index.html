@@ -1,0 +1,31 @@
+---
+layout: general
+community_page: true
+navigation_key: events
+title: 행사 일정
+summary: PyTorchKR 세미나와 밋업, 컨퍼런스의 일정과 참가 방법을 확인하세요.
+hero_image: /assets/images/about-background.jpg
+---
+{% include event_navigation.html %}
+<section id="upcoming" class="content-section">
+  <h2>다가오는 행사</h2>
+  {% include event_list.html period='upcoming' %}
+</section>
+{% capture changed %}{% include event_list.html period='changed' %}{% endcapture %}
+{% if changed contains 'event-row' %}
+  <section class="content-section"><h2>취소·일정 변경 안내</h2>{{ changed }}</section>
+{% endif %}
+<section id="past" class="content-section" tabindex="-1">
+  <div class="content-section-heading">
+    <h2>최근 행사</h2>
+    <a href="{{ '/events/archive/' | relative_url }}">지난 행사 전체 보기 →</a>
+  </div>
+  {% include event_list.html period='past' limit=3 compact=true %}
+</section>
+<section id="series" class="content-section" tabindex="-1">
+  <div class="content-section-heading">
+    <h2>행사 시리즈</h2>
+    <a href="{{ '/groups/all/' | relative_url }}">전체 모임·시리즈 보기 →</a>
+  </div>
+  {% include activity_directory.html collection='groups' type='series' %}
+</section>
