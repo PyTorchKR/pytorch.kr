@@ -33,13 +33,25 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
   </thead>
   <tbody>
     <tr>
+      <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.16.0" target="_blank">2.16.0</a></th>
+      <td>2026/12/17</td>
+      <td><a href="https://github.com/pytorch/vision/releases/tag/v0.29.2" target="_blank">0.29.2</a></td>
+      <td><a href="https://github.com/pytorch/audio/releases/tag/v2.11.1" target="_blank">2.11.1</a></td>
+      <td><em>—</em></td>
+      <td><em>—</em></td>
+      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v1.0.0" target="_blank">1.0.0</a></td>
+      <td><a href="https://pypi.org/project/torch/2.16.0/" target="_blank">>=3.11, <=3.15</a></td>
+      <td>13.5; 13.4; 13.2</td>
+      <td>10.2; 10.1</td>
+    </tr>
+    <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.15.0" target="_blank">2.15.0</a></th>
       <td>2026/10/28</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.29.2" target="_blank">0.29.2</a></td>
+      <td><a href="https://github.com/pytorch/audio/releases/tag/v2.11.1" target="_blank">2.11.1</a></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
-      <td><em>—</em></td>
-      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.17.0" target="_blank">0.17.0</a></td>
+      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v1.0.0" target="_blank">1.0.0</a></td>
       <td><a href="https://pypi.org/project/torch/2.15.0/" target="_blank">>=3.11, <=3.15</a></td>
       <td>13.4; 13.2</td>
       <td>10.0; 7.14</td>
@@ -48,61 +60,61 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.14.1" target="_blank">2.14.1</a></th>
       <td>2026/09/30</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.29.1" target="_blank">0.29.1</a></td>
-      <td><em>—</em></td>
+      <td><a href="https://github.com/pytorch/audio/releases/tag/v2.11.0" target="_blank">2.11.0</a></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
       <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.17.0" target="_blank">0.17.0</a></td>
       <td><a href="https://pypi.org/project/torch/2.14.1/" target="_blank">>=3.10, <=3.14</a></td>
       <td>13.2; 13.0; 12.6</td>
-      <td>7.14</td>
+      <td>7.14; 7.2</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.14.0" target="_blank">2.14.0</a></th>
       <td>2026/09/02</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.29.0" target="_blank">0.29.0</a></td>
-      <td><em>—</em></td>
+      <td><a href="https://github.com/pytorch/audio/releases/tag/v2.11.0" target="_blank">2.11.0</a></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
       <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.16.0" target="_blank">0.16.0</a></td>
       <td><a href="https://pypi.org/project/torch/2.14.0/" target="_blank">>=3.10, <=3.14</a></td>
       <td>13.2; 13.0; 12.6</td>
-      <td>7.14</td>
+      <td>7.14; 7.2</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.13.0" target="_blank">2.13.0</a></th>
       <td>2026/07/08</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.28.0" target="_blank">0.28.0</a></td>
+      <td><a href="https://github.com/pytorch/audio/releases/tag/v2.11.0" target="_blank">2.11.0</a></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
-      <td><em>—</em></td>
-      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.14.0" target="_blank">0.14.0</a></td>
+      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.16.0" target="_blank">0.16.0</a></td>
       <td><a href="https://pypi.org/project/torch/2.13.0/" target="_blank">>=3.10, <=3.14</a></td>
-      <td>13.2; 13.0; 12.6</td>
-      <td>7.2</td>
+      <td>13.2; 13.0; 12.9; 12.6</td>
+      <td>7.2; 7.1</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.12.1" target="_blank">2.12.1</a></th>
       <td>2026/06/18</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.27.1" target="_blank">0.27.1</a></td>
+      <td><a href="https://github.com/pytorch/audio/releases/tag/v2.11.0" target="_blank">2.11.0</a></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
-      <td><em>—</em></td>
-      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.13.0" target="_blank">0.13.0</a></td>
+      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.14.0" target="_blank">0.14.0</a></td>
       <td><a href="https://pypi.org/project/torch/2.12.1/" target="_blank">>=3.10, <=3.14</a></td>
-      <td>13.2; 13.0; 12.6</td>
-      <td>7.2</td>
+      <td>13.2; 13.0; 12.9; 12.6</td>
+      <td>7.2; 7.1</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.12.0" target="_blank">2.12.0</a></th>
       <td>2026/05/13</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.27.0" target="_blank">0.27.0</a></td>
+      <td><a href="https://github.com/pytorch/audio/releases/tag/v2.11.0" target="_blank">2.11.0</a></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
-      <td><em>—</em></td>
-      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.12.0" target="_blank">0.12.0</a></td>
+      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.14.0" target="_blank">0.14.0</a></td>
       <td><a href="https://pypi.org/project/torch/2.12.0/" target="_blank">>=3.10, <=3.14</a></td>
       <td>13.2; 13.0; 12.6</td>
-      <td>7.2</td>
+      <td>7.2; 7.1</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.11.0" target="_blank">2.11.0</a></th>
@@ -111,10 +123,10 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/pytorch/audio/releases/tag/v2.11.0" target="_blank">2.11.0</a></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
-      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.11.0" target="_blank">0.11.0</a></td>
+      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.11.1" target="_blank">0.11.1</a></td>
       <td><a href="https://pypi.org/project/torch/2.11.0/" target="_blank">>=3.10, <=3.14</a></td>
-      <td>13.0; 12.8; 12.6</td>
-      <td>7.2</td>
+      <td>13.0; 12.9; 12.8; 12.6</td>
+      <td>7.2; 7.1</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.10.0" target="_blank">2.10.0</a></th>
@@ -125,8 +137,8 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><em>—</em></td>
       <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.10.0" target="_blank">0.10.0</a></td>
       <td><a href="https://pypi.org/project/torch/2.10.0/" target="_blank">>=3.10, <=3.14</a></td>
-      <td>13.0; 12.8; 12.6</td>
-      <td>7.1</td>
+      <td>13.0; 12.9; 12.8; 12.6</td>
+      <td>7.1; 7.0</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.9.1" target="_blank">2.9.1</a></th>
@@ -137,8 +149,8 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><em>—</em></td>
       <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.9.1" target="_blank">0.9.1</a></td>
       <td><a href="https://pypi.org/project/torch/2.9.1/" target="_blank">>=3.10, <=3.14</a></td>
-      <td>13.0; 12.8; 12.6</td>
-      <td>6.4</td>
+      <td>13.0; 12.9; 12.8; 12.6</td>
+      <td>6.4; 6.3</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.9.0" target="_blank">2.9.0</a></th>
@@ -147,10 +159,10 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/pytorch/audio/releases/tag/v2.9.0" target="_blank">2.9.0</a></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
-      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.8.0" target="_blank">0.8.0</a></td>
+      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.8.1" target="_blank">0.8.1</a></td>
       <td><a href="https://pypi.org/project/torch/2.9.0/" target="_blank">>=3.10, <=3.14</a></td>
-      <td>13.0; 12.8; 12.6</td>
-      <td>6.4</td>
+      <td>13.0; 12.9; 12.8; 12.6</td>
+      <td>6.4; 6.3</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.8.0" target="_blank">2.8.0</a></th>
@@ -161,8 +173,8 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><em>—</em></td>
       <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.7.0" target="_blank">0.7.0</a></td>
       <td><a href="https://pypi.org/project/torch/2.8.0/" target="_blank">>=3.9, <=3.13</a></td>
-      <td>12.9; 12.8; 12.6; 11.8</td>
-      <td>6.3</td>
+      <td>12.9; 12.8; 12.6</td>
+      <td>6.4; 6.3</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.7.1" target="_blank">2.7.1</a></th>
@@ -174,7 +186,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.5.0" target="_blank">0.5.0</a></td>
       <td><a href="https://pypi.org/project/torch/2.7.1/" target="_blank">>=3.9, <=3.13</a></td>
       <td>12.8; 12.6; 11.8</td>
-      <td>6.3</td>
+      <td>6.3; 6.2.4</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.7.0" target="_blank">2.7.0</a></th>
@@ -186,7 +198,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.4.0" target="_blank">0.4.0</a></td>
       <td><a href="https://pypi.org/project/torch/2.7.0/" target="_blank">>=3.9, <=3.13</a></td>
       <td>12.8; 12.6; 11.8</td>
-      <td>6.3</td>
+      <td>6.3; 6.2.4</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.6.0" target="_blank">2.6.0</a></th>
@@ -207,8 +219,8 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/pytorch/audio/releases/tag/v2.5.1" target="_blank">2.5.1</a></td>
       <td><em>—</em></td>
       <td><a href="https://github.com/pytorch/data/releases/tag/v0.10.1" target="_blank">0.10.1</a></td>
-      <td></td>
-      <td><a href="https://pypi.org/project/torch/2.5.1/" target="_blank">>=3.8, <=3.13</a></td>
+      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.1.1" target="_blank">0.1.1</a></td>
+      <td><a href="https://pypi.org/project/torch/2.5.1/" target="_blank">>=3.9, <=3.13</a></td>
       <td>12.4; 12.1; 11.8</td>
       <td>6.2; 6.1</td>
     </tr>
@@ -218,9 +230,9 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.20.0" target="_blank">0.20.0</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v2.5.0" target="_blank">2.5.0</a></td>
       <td><em>—</em></td>
-      <td><a href="https://github.com/pytorch/data/releases/tag/v0.10.1" target="_blank">0.10.1</a></td>
-      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.1.1" target="_blank">0.1.1</a></td>
-      <td><a href="https://pypi.org/project/torch/2.5.0/" target="_blank">>=3.8, <=3.12</a></td>
+      <td><a href="https://github.com/pytorch/data/releases/tag/v0.9.0" target="_blank">0.9.0</a></td>
+      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.1.0" target="_blank">0.1.0</a></td>
+      <td><a href="https://pypi.org/project/torch/2.5.0/" target="_blank">>=3.9, <=3.13</a></td>
       <td>12.4; 12.1; 11.8</td>
       <td>6.2; 6.1</td>
     </tr>
@@ -231,10 +243,10 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/pytorch/audio/releases/tag/v2.4.1" target="_blank">2.4.1</a></td>
       <td><em>—</em></td>
       <td><a href="https://github.com/pytorch/data/releases/tag/v0.8.0" target="_blank">0.8.0</a></td>
-      <td></td>
+      <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.0.3" target="_blank">0.0.3</a></td>
       <td><a href="https://pypi.org/project/torch/2.4.1/" target="_blank">>=3.8, <=3.12</a></td>
       <td>12.4; 12.1; 11.8</td>
-      <td>6.1</td>
+      <td>6.1; 6.0</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.4.0" target="_blank">2.4.0</a></th>
@@ -246,7 +258,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/meta-pytorch/torchcodec/releases/tag/v0.0.3" target="_blank">0.0.3</a></td>
       <td><a href="https://pypi.org/project/torch/2.4.0/" target="_blank">>=3.8, <=3.12</a></td>
       <td>12.4; 12.1; 11.8</td>
-      <td>6.1</td>
+      <td>6.1; 6.0</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.3.1" target="_blank">2.3.1</a></th>
@@ -254,7 +266,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.18.1" target="_blank">0.18.1</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v2.3.1" target="_blank">2.3.1</a></td>
       <td><a href="https://github.com/pytorch/text/releases/tag/v0.18.0" target="_blank">0.18.0</a></td>
-      <td></td>
+      <td><em>—</em></td>
       <td><em>—</em></td>
       <td><a href="https://pypi.org/project/torch/2.3.1/" target="_blank">>=3.8, <=3.12</a></td>
       <td>12.1; 11.8</td>
@@ -266,7 +278,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.18.0" target="_blank">0.18.0</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v2.3.0" target="_blank">2.3.0</a></td>
       <td><a href="https://github.com/pytorch/text/releases/tag/v0.18.0" target="_blank">0.18.0</a></td>
-      <td></td>
+      <td><em>—</em></td>
       <td><em>—</em></td>
       <td><a href="https://pypi.org/project/torch/2.3.0/" target="_blank">>=3.8, <=3.12</a></td>
       <td>12.1; 11.8</td>
@@ -274,11 +286,11 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.2.2" target="_blank">2.2.2</a></th>
-      <td>2024/03/28</td>
+      <td>2024/03/27</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.17.2" target="_blank">0.17.2</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v2.2.2" target="_blank">2.2.2</a></td>
       <td><a href="https://github.com/pytorch/text/releases/tag/v0.17.2" target="_blank">0.17.2</a></td>
-      <td></td>
+      <td><em>—</em></td>
       <td><em>—</em></td>
       <td><a href="https://pypi.org/project/torch/2.2.2/" target="_blank">>=3.8, <=3.12</a></td>
       <td>12.1; 11.8</td>
@@ -290,7 +302,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.17.1" target="_blank">0.17.1</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v2.2.1" target="_blank">2.2.1</a></td>
       <td><a href="https://github.com/pytorch/text/releases/tag/v0.17.1" target="_blank">0.17.1</a></td>
-      <td></td>
+      <td><em>—</em></td>
       <td><em>—</em></td>
       <td><a href="https://pypi.org/project/torch/2.2.1/" target="_blank">>=3.8, <=3.12</a></td>
       <td>12.1; 11.8</td>
@@ -302,7 +314,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.17.0" target="_blank">0.17.0</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v2.2.0" target="_blank">2.2.0</a></td>
       <td><a href="https://github.com/pytorch/text/releases/tag/v0.17.0" target="_blank">0.17.0</a></td>
-      <td></td>
+      <td><em>—</em></td>
       <td><em>—</em></td>
       <td><a href="https://pypi.org/project/torch/2.2.0/" target="_blank">>=3.8, <=3.12</a></td>
       <td>12.1; 11.8</td>
@@ -314,7 +326,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.16.2" target="_blank">0.16.2</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v2.1.2" target="_blank">2.1.2</a></td>
       <td><a href="https://github.com/pytorch/text/releases/tag/v0.16.2" target="_blank">0.16.2</a></td>
-      <td></td>
+      <td><a href="https://github.com/pytorch/data/releases/tag/v0.7.1" target="_blank">0.7.1</a></td>
       <td><em>—</em></td>
       <td><a href="https://pypi.org/project/torch/2.1.2/" target="_blank">>=3.8, <=3.11</a></td>
       <td>12.1; 11.8</td>
@@ -346,7 +358,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v2.0.1" target="_blank">2.0.1</a></th>
-      <td>2023/05/09</td>
+      <td>2023/05/08</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.15.2" target="_blank">0.15.2</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v2.0.2" target="_blank">2.0.2</a></td>
       <td><a href="https://github.com/pytorch/text/releases/tag/v0.15.2" target="_blank">0.15.2</a></td>
@@ -432,11 +444,11 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v1.10.2" target="_blank">1.10.2</a></th>
       <td>2022/01/27</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.11.3" target="_blank">0.11.3</a></td>
-      <td><a href="https://github.com/pytorch/audio/releases/tag/v0.10.1" target="_blank">0.10.1</a></td>
+      <td><a href="https://github.com/pytorch/audio/releases/tag/v0.10.2" target="_blank">0.10.2</a></td>
       <td><a href="https://github.com/pytorch/text/releases/tag/v0.11.2" target="_blank">0.11.2</a></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
-      <td><a href="https://pypi.org/project/torch/1.10.2/" target="_blank">>=3.6, <=3.9</a></td>
+      <td><a href="https://pypi.org/project/torch/1.10.2/" target="_blank">>=3.6, <=3.10</a></td>
       <td>11.3; 11.1; 10.2</td>
       <td>4.2; 4.1; 4.0.1</td>
     </tr>
@@ -491,9 +503,9 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v1.8.2" target="_blank">1.8.2</a></th>
       <td>2021/08/17</td>
-      <td><a href="https://github.com/pytorch/vision/releases/tag/v0.9.1" target="_blank">0.9.1</a></td>
+      <td><a href="https://github.com/pytorch/vision/releases/tag/v0.9.2" target="_blank">0.9.2</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v0.8.2" target="_blank">0.8.2</a></td>
-      <td><a href="https://github.com/pytorch/text/releases/tag/v0.9.1" target="_blank">0.9.1</a></td>
+      <td><a href="https://github.com/pytorch/text/releases/tag/v0.9.2" target="_blank">0.9.2</a></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
@@ -539,7 +551,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
     <tr>
       <th scope="row"><a href="https://github.com/pytorch/pytorch/releases/tag/v1.7.0" target="_blank">1.7.0</a></th>
       <td>2020/10/27</td>
-      <td><a href="https://github.com/pytorch/vision/releases/tag/v0.8.0" target="_blank">0.8.0</a></td>
+      <td><a href="https://github.com/pytorch/vision/releases/tag/v0.8.1" target="_blank">0.8.1</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v0.7.0" target="_blank">0.7.0</a></td>
       <td><a href="https://github.com/pytorch/text/releases/tag/v0.8.0" target="_blank">0.8.0</a></td>
       <td><em>—</em></td>
@@ -578,7 +590,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.6.0" target="_blank">0.6.0</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v0.5.0" target="_blank">0.5.0</a></td>
       <td><a href="https://github.com/pytorch/text/releases/tag/0.6.0" target="_blank">0.6.0</a></td>
-      <td></td>
+      <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
       <td>10.2; 10.1; 9.2</td>
@@ -601,7 +613,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td>2019/11/07</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.4.2" target="_blank">0.4.2</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v0.3.2" target="_blank">0.3.2</a></td>
-      <td></td>
+      <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
@@ -613,7 +625,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td>2019/10/10</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.4.1" target="_blank">0.4.1</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v0.3.1" target="_blank">0.3.1</a></td>
-      <td></td>
+      <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
@@ -625,7 +637,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td>2019/08/08</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.4.0" target="_blank">0.4.0</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v0.3.0" target="_blank">0.3.0</a></td>
-      <td></td>
+      <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
@@ -637,7 +649,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td>2019/05/01</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.3.0" target="_blank">0.3.0</a></td>
       <td><a href="https://github.com/pytorch/audio/releases/tag/v0.3.2" target="_blank">0.2.0</a></td>
-      <td></td>
+      <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
@@ -649,7 +661,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td>2019/02/07</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.2.2" target="_blank">0.2.2</a></td>
       <td><em>—</em></td>
-      <td></td>
+      <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
@@ -661,7 +673,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td>2018/12/07</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.2.1" target="_blank">0.2.1</a></td>
       <td><em>—</em></td>
-      <td></td>
+      <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
@@ -673,7 +685,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td>2018/07/26</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.2.1" target="_blank">0.2.1</a></td>
       <td><em>—</em></td>
-      <td></td>
+      <td><a href="https://github.com/pytorch/text/releases/tag/v0.2.3" target="_blank">0.2.3</a></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
@@ -685,7 +697,7 @@ PyTorch 및 Domain APIs의 버전 호환성을 정리하였습니다. \
       <td>2018/04/24</td>
       <td><a href="https://github.com/pytorch/vision/releases/tag/v0.2.1" target="_blank">0.2.1</a></td>
       <td><em>—</em></td>
-      <td></td>
+      <td><a href="https://github.com/pytorch/text/releases/tag/v0.2.3" target="_blank">0.2.3</a></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
       <td><em>—</em></td>
@@ -893,6 +905,14 @@ PyTorch 릴리즈별 지원 환경(Python, C++, CUDA, ROCm) 호환성 매트릭�
   </thead>
   <tbody>
     <tr>
+      <th scope="row">2.16</th>
+      <td>>=3.11, <=(3.15, 3.15t experimental)</td>
+      <td>C++20</td>
+      <td>CUDA 13.2 (CUDNN 9.28.1.4) (NCCL 2.32.3)</td>
+      <td>CUDA 13.4 (CUDNN 9.28.1.4) (NCCL 2.32.3), CUDA 13.5 (CUDNN 9.28.1.4) (NCCL 2.32.3)</td>
+      <td>ROCm 10.1</td>
+    </tr>
+    <tr>
       <th scope="row">2.15</th>
       <td>>=3.11, <=(3.15, 3.15t experimental)</td>
       <td>C++20</td>
@@ -920,15 +940,15 @@ PyTorch 릴리즈별 지원 환경(Python, C++, CUDA, ROCm) 호환성 매트릭�
       <th scope="row">2.12</th>
       <td>>=3.10, <=(3.14, 3.14t experimental)</td>
       <td>C++17</td>
-      <td>CUDA 12.6 (CUDNN 9.10.2.21), CUDA 13.0 (CUDNN 9.20.0.48)</td>
-      <td>CUDA 13.2 (CUDNN 9.20.0.48)</td>
+      <td>CUDA 12.6 (CUDNN 9.10.2.21) (NCCL 2.29.3), CUDA 13.0 (CUDNN 9.20.0.48) (NCCL 2.29.7)</td>
+      <td>CUDA 13.2 (CUDNN 9.20.0.48) (NCCL 2.29.7)</td>
       <td>ROCm 7.2</td>
     </tr>
     <tr>
       <th scope="row">2.11</th>
       <td>>=3.10, <=(3.14, 3.14t experimental)</td>
       <td>C++17</td>
-      <td>CUDA 12.6 (CUDNN 9.10.2.21), CUDA 12.8 (CUDNN 9.17.1.4), CUDA 13.0 (CUDNN 9.17.1.4)</td>
+      <td>CUDA 12.6 (CUDNN 9.10.2.21) (NCCL 2.28.9), CUDA 12.8 (CUDNN 9.17.1.4) (NCCL 2.28.9), CUDA 13.0 (CUDNN 9.17.1.4) (NCCL 2.28.9)</td>
       <td>—</td>
       <td>ROCm 7.2</td>
     </tr>
@@ -936,8 +956,8 @@ PyTorch 릴리즈별 지원 환경(Python, C++, CUDA, ROCm) 호환성 매트릭�
       <th scope="row">2.10</th>
       <td>>=3.10, <=(3.14, 3.14t experimental)</td>
       <td>C++17</td>
-      <td>CUDA 12.6 (CUDNN 9.10.2.21), CUDA 12.8 (CUDNN 9.10.2.21)</td>
-      <td>CUDA 13.0 (CUDNN 9.15.1.9)</td>
+      <td>CUDA 12.6 (CUDNN 9.10.2.21) (NCCL 2.27.5), CUDA 12.8 (CUDNN 9.10.2.21) (NCCL 2.27.5)</td>
+      <td>CUDA 13.0 (CUDNN 9.15.1.9) (NCCL 2.28.9)</td>
       <td>ROCm 7.1</td>
     </tr>
     <tr>
@@ -1042,7 +1062,7 @@ PyTorch 릴리즈별 지원 환경(Python, C++, CUDA, ROCm) 호환성 매트릭�
 
 ## PyTorch CUDA Support Matrix
 
-PyTorch 2.11 릴리즈에서 지원하는 CUDA 아키텍처 정보입니다.
+PyTorch 2.16 릴리즈에서 지원하는 CUDA 아키텍처 정보입니다.
 
 ### Linux x86 및 Windows
 
@@ -1056,19 +1076,19 @@ PyTorch 2.11 릴리즈에서 지원하는 CUDA 아키텍처 정보입니다.
   </thead>
   <tbody>
     <tr>
-      <td>12.6.3</td>
-      <td>Maxwell(5.0), Pascal(6.0), Volta(7.0), Turing(7.5), Ampere(8.0, 8.6), Hopper(9.0)</td>
-      <td></td>
-    </tr>
-    <tr>
-      <td>12.8.1</td>
+      <td>13.2.2</td>
       <td>Turing(7.5), Ampere(8.0, 8.6), Hopper(9.0), Blackwell(10.0, 12.0)</td>
-      <td></td>
+      <td>릴리즈 Wheel은 SASS만 포함하며, Linux nightly 빌드는 12.0용 +PTX도 포함</td>
     </tr>
     <tr>
-      <td>13.0.2</td>
-      <td>Turing(7.5), Ampere(8.0, 8.6), Hopper(9.0), Blackwell(10.0, 12.0+PTX)</td>
-      <td>+PTX는 Linux 빌드에서만 사용 가능</td>
+      <td>13.4.3</td>
+      <td>Turing(7.5), Ampere(8.0, 8.6), Hopper(9.0), Blackwell(10.0, 12.0)</td>
+      <td>릴리즈 Wheel은 SASS만 포함하며, Linux nightly 빌드는 12.0용 +PTX도 포함</td>
+    </tr>
+    <tr>
+      <td>13.5.0</td>
+      <td>Turing(7.5), Ampere(8.0, 8.6), Hopper(9.0), Blackwell(10.0, 12.0)</td>
+      <td>릴리즈 Wheel은 SASS만 포함하며, Linux nightly 빌드는 12.0용 +PTX도 포함</td>
     </tr>
   </tbody>
 </table>
@@ -1084,19 +1104,21 @@ PyTorch 2.11 릴리즈에서 지원하는 CUDA 아키텍처 정보입니다.
   </thead>
   <tbody>
     <tr>
-      <td>12.6.3</td>
-      <td>Ampere(8.0), Hopper(9.0)</td>
+      <td>13.2.2</td>
+      <td>Ampere(8.0), Hopper(9.0), Blackwell(10.0, 11.0, 12.0)</td>
     </tr>
     <tr>
-      <td>12.8.1</td>
-      <td>Ampere(8.0), Hopper(9.0), Blackwell(10.0, 12.0)</td>
+      <td>13.4.3</td>
+      <td>Ampere(8.0), Hopper(9.0), Blackwell(10.0, 11.0, 12.0)</td>
     </tr>
     <tr>
-      <td>13.0.2</td>
-      <td>Ampere(8.0), Hopper(9.0), Blackwell(10.0, 11.0, 12.0+PTX)</td>
+      <td>13.5.0</td>
+      <td>Ampere(8.0), Hopper(9.0), Blackwell(10.0, 11.0, 12.0)</td>
     </tr>
   </tbody>
 </table>
+
+릴리즈 Wheel은 SASS만 포함하며, Linux aarch64 nightly 빌드는 12.0용 +PTX도 포함합니다.
 
 
 ## 참고 (Notes)
@@ -1108,6 +1130,9 @@ PyTorch 2.11 릴리즈에서 지원하는 CUDA 아키텍처 정보입니다.
 - CUDA 및 ROCm 버전은 <a href="/get-started/previous-versions/">이전 버전의 PyTorch</a> 문서 및 <a href="https://download.pytorch.org/whl/torch_stable.html" target="_blank">Stable Wheel 목록</a>을 참고하였습니다.
 
 ### Domain Library 참고
+- 각 Domain Library 칸에는 해당 라이브러리가 그 PyTorch 버전과 호환된다고 공식적으로 밝힌 릴리즈 가운데, 다음 PyTorch 릴리즈가 나오기 전까지 공개된 가장 높은 버전을 적었습니다. 그런 릴리즈가 없으면 `—`로 표기하였습니다.
+- 호환 여부는 각 라이브러리 저장소의 README를 기준으로 하였고, README에 없는 릴리즈는 릴리즈 노트와 PyPI 패키지 정보로 보완하였습니다.
+- torchvision은 0.29부터, torchaudio는 2.11부터, torchcodec은 0.12부터 특정 PyTorch 버전 이상과 호환되는 방식으로 바뀌었습니다. 그래서 여러 PyTorch 버전에 같은 버전이 적혀 있을 수 있습니다.
 - torchtext는 0.18.0 버전(PyTorch 2.3.0 호환)을 마지막으로 <a href="https://github.com/pytorch/text" target="_blank">개발이 중단</a>되었습니다.
 
 
@@ -1124,10 +1149,10 @@ PyTorch 2.11 릴리즈에서 지원하는 CUDA 아키텍처 정보입니다.
 
 ### Domain Libraries
 
-- torchvision: <a href="https://pypi.org/project/torchvision/" target="_blank">PyPI 페이지</a>
+- torchvision: <a href="https://github.com/pytorch/vision?tab=readme-ov-file#installation" target="_blank">저장소 README</a>, <a href="https://github.com/pytorch/vision/releases" target="_blank">저장소 Releases</a>, <a href="https://pypi.org/project/torchvision/" target="_blank">PyPI 페이지</a>
 - torchaudio: <a href="https://docs.pytorch.org/audio/main/installation.html" target="_blank">공식 설치 문서 (&gt; 0.4.0)</a>, <a href="https://github.com/pytorch/audio/releases" target="_blank">저장소 Releases (&lt;= 0.4.0)</a>
 - torchtext: <a href="https://github.com/pytorch/text?tab=readme-ov-file#installation" target="_blank">저장소 README</a>
-- torchdata: <a href="https://pypi.org/project/torchdata/" target="_blank">PyPI 페이지</a>
+- torchdata: <a href="https://github.com/meta-pytorch/data?tab=readme-ov-file#version-compatibility" target="_blank">저장소 README</a>, <a href="https://pypi.org/project/torchdata/" target="_blank">PyPI 페이지</a>
 - torchcodec: <a href="https://github.com/meta-pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec" target="_blank">저장소 README</a>
 
 ### Others
@@ -1141,5 +1166,5 @@ PyTorch 2.11 릴리즈에서 지원하는 CUDA 아키텍처 정보입니다.
 </div>
 
 <p class="text-muted text-right mb-0">
-  <small><strong>Last Update:</strong> 2026-10-29</small>
+  <small><strong>Last Update:</strong> 2026-12-19</small>
 </p>

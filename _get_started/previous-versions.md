@@ -17,6 +17,31 @@ redirect_from: /previous-versions.html
 
 ## 1.0.0 이상 버전 설치하기
 
+### v2.15.0
+
+#### Wheel
+
+##### OSX
+
+```
+pip install torch==2.15.0 torchvision==0.29.2
+```
+
+##### Linux and Windows
+
+```
+# ROCM 7.14 (Linux only)
+pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/rocm7.14
+# ROCM 10.0 (Linux only)
+pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/rocm10.0
+# CUDA 13.2
+pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu132
+# CUDA 13.4
+pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu134
+# CPU only
+pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+```
+
 ### v2.14.1
 
 #### Wheel
@@ -1319,7 +1344,7 @@ conda install pytorch==1.9.1 torchvision==0.10.1 torchaudio==0.9.1 cudatoolkit=1
 conda install pytorch==1.9.1 torchvision==0.10.1 torchaudio==0.9.1 cudatoolkit=11.3 -c pytorch -c conda-forge
 
 # CPU Only
-conda install pytorch==1.9.0 torchvision==0.10.1 torchaudio==0.9.1 cpuonly -c pytorch
+conda install pytorch==1.9.1 torchvision==0.10.1 torchaudio==0.9.1 cpuonly -c pytorch
 ```
 
 #### Wheel
