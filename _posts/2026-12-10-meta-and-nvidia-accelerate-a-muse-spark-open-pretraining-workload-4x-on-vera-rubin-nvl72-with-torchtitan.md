@@ -30,7 +30,7 @@ Meta의 PyTorch 팀과 NVIDIA는 오픈소스이자 PyTorch 네이티브 학습 
 이번 성과가 하나의 결과에 그치지 않고 쓸모가 있는 이유는 개방성에 있습니다. 모델 가중치와 학습 코드는 모두 공개되어 있고, 소프트웨어 개선 사항도 PyTorch와 TorchTitan 업스트림(upstream)에 반영했습니다. 이번 글에서 사용한 벤치마크 레시피도 곧 TorchTitan에 업스트림될 예정이므로, 개발자는 이 결과를 어떻게 얻었는지 확인하고 이를 바탕으로 자신의 작업을 발전시킬 수 있습니다.
 > Openness is what makes this milestone useful beyond one result. The model weights and training code are all openly available, and the software improvements have been contributed upstream to PyTorch and TorchTitan. The benchmark recipes used in this post will soon be upstreamed in TorchTitan, so developers can see how the results were achieved and build on them.
 
-NVIDIA의 AI & HPC 프레임워크 및 라이브러리 담당 VP인 Ujval Kapasi는 "개방형 모델에는 최신 하드웨어에 발맞춰 나아가는 개방형 도구가 필요합니다"라며, "Vera Rubin NVL72에서 TorchTitan으로 Muse Spark Open을 실행한 결과는 PyTorch 커뮤니티가 NVIDIA의 랙 규모 플랫폼으로 무엇을 할 수 있는지 보여 주며, 이번 초기 결과는 시작에 불과합니다"라고 말했습니다.
+NVIDIA의 AI & HPC 프레임워크 및 라이브러리 담당 부사장인 Ujval Kapasi는 "개방형 모델에는 최신 하드웨어에 발맞춰 나아가는 개방형 도구가 필요합니다"라며, "Vera Rubin NVL72에서 TorchTitan으로 Muse Spark Open을 실행한 결과는 PyTorch 커뮤니티가 NVIDIA의 랙 규모 플랫폼으로 무엇을 할 수 있는지 보여 주며, 이번 초기 결과는 시작에 불과합니다"라고 말했습니다.
 > “Open models need open tools that keep pace with the newest hardware,” said Ujval Kapasi, VP, AI & HPC Frameworks and Libraries at NVIDIA. “Running Muse Spark Open with TorchTitan on Vera Rubin NVL72 shows what the PyTorch community can do with NVIDIA’s rack-scale platform, and these early results are just the start.”
 
 Meta의 PyTorch 엔지니어링 디렉터인 Jana van Greunen은 "TorchTitan은 누구나 PyTorch 네이티브 도구로 프런티어 규모의 모델을 학습할 수 있도록 만들어졌습니다"라며, "NVIDIA와 협력해 Muse Spark Open 사전 학습 레시피를 Vera Rubin에 적용한 것은 개방형 스택이 차세대 AI 인프라를 맞을 준비가 되었음을 보여 줍니다"라고 말했습니다.
@@ -38,7 +38,7 @@ Meta의 PyTorch 엔지니어링 디렉터인 Jana van Greunen은 "TorchTitan은 
 
 ## 내부 구조: 성능을 이끄는 요소 / Under the hood: What drives the performance
 
-4배의 속도 향상은 하드웨어와 소프트웨어를 함께 설계한 결과입니다. NVIDIA GB300 NVL72에서 측정한 초기 MXFP8 베이스라인에서 출발해, TorchTitan을 Muse Spark Open에 맞춰 함께 최적화하자 GB300 NVL72에서도 처리량이 2배가 되었습니다. 여기에 Vera Rubin NVL72에서 추가로 최적화해 처리량이 다시 2배가 되었고, 합쳐서 4배가 되었습니다.
+4배의 속도 향상은 하드웨어와 소프트웨어를 함께 설계한 결과입니다. NVIDIA GB300 NVL72에서 측정한 초기 MXFP8 베이스라인에서 출발해, TorchTitan을 Muse Spark Open에 맞춰 함께 최적화하자 하드웨어를 바꾸지 않고 GB300 NVL72에서만 처리량이 2배가 되었습니다. 여기에 Vera Rubin NVL72에서 추가로 최적화해 처리량이 다시 2배가 되었고, 합쳐서 4배가 되었습니다.
 > The 4x speedup comes from hardware and software co-design. Starting from our initial MXFP8 baseline on NVIDIA GB300 NVL72, co-optimizing TorchTitan for Muse Spark Open doubled throughput on GB300 NVL72 alone. Further optimizations on Vera Rubin NVL72 added another 2x, for a combined 4x.
 
 NVIDIA GB300 NVL72와 Vera Rubin NVL72는 모두 전문가 혼합 모델을 위해 설계되었습니다. 두 시스템은 빠른 저정밀도(low-precision) 연산과 고대역폭 NVLink 연결을 함께 갖추고 있으며, MoE 학습에는 이 두 가지가 모두 필요합니다. 각 토큰이 고른 전문가(expert)의 연산을 효율적으로 처리하는 능력과, 여러 GPU에 흩어진 전문가 사이로 토큰을 빠르게 옮기는 능력입니다. TorchTitan은 이 두 가지를 모두 최대한 활용하도록 Muse Spark Open에 맞춰 함께 최적화되었습니다.
@@ -146,9 +146,9 @@ torchrun --nnodes=16 --nproc-per-node=4 --numa-binding=node \
 소프트웨어 의존성은 다음과 같습니다:
 > The software dependencies are:
 
-| 구성 요소 / Component | 최적화 구성 / Candidates | 베이스라인 / Baselines |
+| 구성 요소 / Component | 후보 구성 / Candidates | 베이스라인 / Baselines |
 | --- | --- | --- |
-| TorchTitan | 814df1c9e892f0e45bb2af5523c1968c52e7262b 시점의 #6252에 #6020의 활성화 오프로드 변경 사항을 더한 것 | bf1558c02ecbe4d9855f623b1a98222e4e36c44e 시점의 #6136 |
+| TorchTitan | 814df1c9e892f0e45bb2af5523c1968c52e7262b 시점의 #6252에 #6020의 활성화 오프로딩 변경 사항을 더한 것 | bf1558c02ecbe4d9855f623b1a98222e4e36c44e 시점의 #6136 |
 | PyTorch | nightly 2.16.0.dev20261119+cu134 (git daf1a40a5de981f7cab47fed4dd9883b1581cd63) | nightly 2.16.0.dev20261116+cu134 |
 | Dist-MoE | b76e0e042b4e97731fec981e974d375eb8eeed8b | b76e0e042b4e97731fec981e974d375eb8eeed8b |
 | torch\_remat | 71905a6e60123a9adadd4d0cd5acae4e3cb8ba88 | 6c05e8d8d6895a60dcc02674af0774b28155b5af |
