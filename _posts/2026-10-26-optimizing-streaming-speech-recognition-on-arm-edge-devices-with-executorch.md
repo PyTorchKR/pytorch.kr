@@ -10,12 +10,10 @@ org_title: "Optimizing Streaming Speech Recognition on Arm® Edge Devices with E
 org_link: https://pytorch.org/blog/optimizing-streaming-speech-recognition-on-arm-edge-devices-with-executorch/
 ---
 
-![ExecuTorch로 Arm® 엣지 기기에서 스트리밍 음성 인식 최적화하기 대표 이미지 / Optimizing Streaming Speech Recognition on Arm® Edge Devices with ExecuTorch](/assets/blog/2026-10-26-optimizing-streaming-speech-recognition-on-arm-edge-devices-with-executorch/hero.png){:style="width:100%"}
-
 기기에 대고 말할 때는 말하는 동안 텍스트가 바로바로 나타나기를 기대합니다. 그래서 스트리밍 자동 음성 인식(automatic speech recognition, ASR)은, 모델이 처리를 시작하기 전에 전체 녹음을 모두 갖고 있는 일괄(batch) 전사와는 다른 과제입니다. 일괄 처리에서 정확도가 높다고 해서 스트리밍에서도 반드시 그런 것은 아닙니다. 한 [모델 간 ASR 비교 연구](https://arxiv.org/html/2604.14493v2)가 이 격차를 잘 보여줍니다. Qwen3-ASR-1.7B는 시험한 모델 중 일괄 정확도가 가장 높았지만, 2.4초 오디오 청크(chunk)로 평가하자 단어 오류율(word error rate, WER)이 **77%** 증가했습니다.
 > When you’re speaking to a device, you expect text to appear as you talk. That makes streaming automatic speech recognition (ASR) a different challenge from batch transcription, where the model has the complete recording before it starts. Strong batch accuracy does not necessarily carry over into streaming. One [cross-model ASR study](https://arxiv.org/html/2604.14493v2) illustrates this gap. Qwen3-ASR-1.7B achieved the best batch accuracy among the models tested, but its word error rate (WER) rose by **77%** when evaluated with 2.4-second audio chunks.
 
-이 연구의 모델 간 스트리밍 비교(표 5)에서는 NVIDIA® Nemotron™ Speech Streaming 0.6B가 560ms 오디오 청크로 동작할 때 평균 스트리밍 WER이 가장 낮았습니다. 이 비교가 짚는 핵심은, 정확도를 배포 환경에서 쓰는 청크 주기(chunk cadence)로 측정해야 한다는 점입니다.
+이 연구의 모델 간 스트리밍 비교(표 5)에서는 NVIDIA® Nemotron™ Speech Streaming 0.6B가 560ms 오디오 청크로 동작할 때 평균 스트리밍 WER이 가장 낮았습니다. 이 비교는 매우 중요한 점을 보여줍니다. 정확도는 배포 환경에서 쓰는 청크 주기(chunk cadence)로 측정해야 합니다.
 > In that study’s cross-model streaming comparison (Table 5), NVIDIA® Nemotron™ Speech Streaming 0.6B had the lowest average streaming WER when operating over 560 ms audio chunks. The comparison makes a critical point: accuracy must be measured at the chunk cadence used in deployment.
 
 이번 사례 연구에서는 더 새롭고 다국어를 지원하는 [Nemotron 3.5](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b)를 [PyTorch](https://pytorch.org/)에서 [ExecuTorch](https://docs.pytorch.org/executorch/stable/intro-how-it-works)로 옮기고, Google Pixel 11에서 온디바이스 실행을 프로파일링합니다. 정밀도와 청크 크기가 스트리밍 품질을 어떻게 바꾸는지, 추론 스레드 하나로 오디오를 처리하는 데 시간이 얼마나 걸리는지, 워크로드가 어디에서 시간을 쓰는지, 어떤 네이티브 커널이 실행되는지 살펴봅니다. 목표는 정확도와 지연 시간을 함께 평가하는 실용적인 방법을 제시하는 것입니다.
@@ -25,7 +23,7 @@ org_link: https://pytorch.org/blog/optimizing-streaming-speech-recognition-on-ar
 
 1. ExecuTorch가 PyTorch 모델을 최적화된 Arm CPU 커널에 연결하는 방식
 2. 스트리밍 ASR에 별도의 품질 평가가 필요한 이유와, 청크가 길수록 지연 시간이 늘어나는 대신 최종 전사 결과의 정확도가 높아지는 방식
-3. [Arm SME2(Scalable Matrix Extension 2)](https://learn.arm.com/learning-paths/cross-platform/multiplying-matrices-with-sme2/overview/)가 FP16, 그리고 채널별(per-channel) 가중치를 사용하는 INT8 양자화(QC8W)로 전체 ASR 처리 시간을 줄이는 방식
+3. [Arm SME2(Scalable Matrix Extension 2)](https://learn.arm.com/learning-paths/cross-platform/multiplying-matrices-with-sme2/overview/)가 FP16과, 채널별(per-channel) 가중치를 사용하는 INT8 양자화(QC8W)에서 전체 ASR 처리 시간을 줄이는 방식
 4. 모델 연산자(operator) 시간 측정과 네이티브 커널 샘플을 결합해 성능을 이해하고 남은 병목을 찾는 방법
 5. 정확도와 지연 시간 목표를 맞추기 위해 청크 크기와 정밀도를 함께 고르는 방법
 
@@ -92,7 +90,7 @@ FP32, FP16, INT8을 네 가지 청크 크기에서 평가했습니다. INT8 사�
 위 그림의 각 점은 LibriSpeech Other(LS Other), AMI Cleaned, Earnings22, VoxPopuli Cleaned AA 데이터셋의 **발화(utterance) 14,019개**를 포괄합니다. WER은 네 코퍼스 전체의 단어 오류 총수를 참조 단어 총수로 나눈 값입니다.
 > Each point on the above figure covers **14,019 utterances** from LibriSpeech Other (LS Other), AMI Cleaned, Earnings22, and VoxPopuli Cleaned AA datasets. WER divides total word errors by total reference words across all four corpora.
 
-**청크가 길수록 최종 전사 결과의 정확도가 높아집니다.** 80ms에서 1,120ms로 늘리면 FP16의 WER은 **15.2%에서 11.5%로**, QC8W는 **15.5%에서 11.7%로** 떨어집니다. **FP16은 FP32와 사실상 같으며**, 모든 청크 크기에서 차이가 **0.03%p 미만**이므로 이후 성능 분석에서는 FP32를 제외합니다. **QC8W도 높은 정확도를 유지하며**, FP32 대비 WER이 **0.21~0.31%p** 늘어나는 데 그칩니다.
+**청크가 길수록 최종 전사 결과의 정확도가 높아집니다.** 80ms에서 1,120ms로 늘리면 FP16의 WER은 **15.2%에서 11.5%로**, QC8W는 **15.5%에서 11.7%로** 떨어집니다. **FP16은 FP32와 사실상 같으며**, 모든 청크 크기에서 차이가 **0.03%p 미만**이므로 이후 성능 분석에서는 FP32를 제외합니다. **QC8W도 높은 정확도를 유지하며**, FP32 대비 WER이 **0.21~0.31%p** 늘어납니다.
 > **Longer chunks improve final-transcript accuracy.** From 80 to 1,120 ms, FP16 WER falls from **15.2% to 11.5%**, and QC8W from **15.5% to 11.7%**. **FP16 essentially matches FP32**, differing by less than **0.03 percentage points** at every chunk size, so we exclude FP32 from further performance analysis. **QC8W preserves strong accuracy**, adding **0.21–0.31 percentage points** of WER relative to FP32.
 
 이 호스트 WER 결과는 정밀도와 미리보기를 고르는 근거가 됩니다. 하지만 기기에서 텍스트가 나타나기까지 얼마나 걸리는지는 측정하지 않습니다.
@@ -113,7 +111,7 @@ Google Pixel 11 스마트폰에서 **1,120ms 청크**와 **중간 코어(mid-cor
 **SME2는 처리 시간을 크게 줄입니다:** FP16은 **9.79초에서 4.61초로**(**2.12배** 빠름), QC8W는 **5.20초에서 3.24초로**(**1.61배** 빠름) 줄었습니다.
 > **SME2 substantially reduces processing time:** FP16 falls from **9.79 to 4.61 seconds** (**2.12x** faster), and QC8W from **5.20 to 3.24 seconds** (**1.61x** faster).
 
-SME2 유무와 관계없이 두 정밀도 모두 녹음을 오디오 길이보다 훨씬 짧은 시간에 처리합니다. 처리 시간을 오디오 길이로 나누면, (SME2를 켠 상태에서) 실시간 계수(real-time factor)는 **FP16이 0.19, QC8W가 0.13**입니다. 추론 스레드 하나만으로도 처리 여유(headroom)가 상당하다는 뜻입니다. 다만 오디오는 디코딩하기 전에 먼저 도착해야 하므로, 이 여유가 청크 수집 지연을 없애지는 않습니다. 하지만 청크 사이에 다른 CPU 작업을 할 여력을 남기고, 지속적인 전사 중 발열 부하를 관리하는 데 도움이 될 수 있습니다.
+SME2 유무와 관계없이 두 정밀도 모두 녹음을 오디오 길이보다 훨씬 짧은 시간에 처리합니다. 처리 시간을 오디오 길이로 나누면, (SME2를 켠 상태에서) 실시간 계수(real-time factor)는 **FP16이 0.19, QC8W가 0.13**입니다. 추론 스레드 하나만으로도 처리 여유(headroom)를 상당히 확보할 수 있습니다. 다만 오디오는 디코딩하기 전에 먼저 도착해야 하므로, 이 여유가 청크 수집 지연을 없애지는 않습니다. 하지만 청크 사이에 다른 CPU 작업을 할 여력을 남기고, 지속적인 전사 중 발열 부하를 관리하는 데 도움이 될 수 있습니다.
 > With and without SME2, both process the recording in much less time than its audio duration. Dividing the processing time by the audio duration we calculate real-time factors of **0.19 for FP16** and **0.13 for QC8W** (with SME2 on). This provides substantial processing headroom with only a single inference thread. Audio still has to arrive before it can be decoded, so this headroom does not remove the chunk-collection delay. But it leaves capacity for other CPU work between chunks and can help manage thermal load during sustained transcription.
 
 ## ETDump로 병목 찾기 / Find the bottleneck with ETDump
@@ -180,7 +178,7 @@ ETDump는 비용이 큰 연산자 계열이 어디인지 알려주지만, 그 �
 아래 그림 6은 호스트 WER 결과를 **SME2를 켠** FP16과 QC8W의 Pixel 11 구성 요소 벤치마크와 짝지어 보여줍니다. 회색 눈금은 오디오 수집이 끝나는 시점을 표시하고, 점선 구간은 측정한 연산 지연을 더한 것입니다.
 > Figure 6 below pairs the host WER results with a Pixel 11 component benchmark for **SME2-enabled** FP16 and QC8W. Grey ticks mark when audio collection finishes; dotted segments add the measured compute delay.
 
-x축은 **조건부 첫 토큰까지의 시간 추정값**으로, 오디오 수집 시간에 인코더-예측기-결합기 시퀀스 시간의 중앙값을 더한 값입니다. 구성 요소 벤치마크는 합성 입력과 새로 초기화한 스트림 상태를 사용했고, 구성마다 세 라운드에 걸쳐 75개 샘플을 측정했습니다. 첫 출력에서 텍스트가 나온다고 가정합니다.
+x축은 **첫 토큰까지 걸리는 시간의 조건부 추정값**으로, 오디오 수집 시간에 인코더-예측기-결합기 시퀀스 시간의 중앙값을 더한 값입니다. 구성 요소 벤치마크는 합성 입력과 새로 초기화한 스트림 상태를 사용했고, 구성마다 세 라운드에 걸쳐 75개 샘플을 측정했습니다. 첫 출력에서 텍스트가 나온다고 가정합니다.
 > The x-axis is a **conditional time to first-token estimate**: audio collection time plus the median encoder–predictor–joiner sequence time. The component benchmark used synthetic input, fresh stream state, and 75 measured samples per configuration across three rounds. It assumes the first output emits text.
 
 ![SME2를 켠 상태의 WER과 추정 첫 토큰 지연 시간 / WER versus estimated first-token latency with SME2 enabled](/assets/blog/2026-10-26-optimizing-streaming-speech-recognition-on-arm-edge-devices-with-executorch/6-1.png){:style="width:100%"}
