@@ -24,7 +24,7 @@ org_link: https://pytorch.org/blog/meta-and-nvidia-accelerate-a-muse-spark-open-
 Meta의 PyTorch 팀과 NVIDIA는 오픈소스이자 PyTorch 네이티브 학습 플랫폼인 TorchTitan을 사용해, Muse Spark Open 사전 학습(pretraining)을 본뜬 워크로드를 NVIDIA Vera Rubin NVL72에서 초기 NVIDIA GB300 NVL72 베이스라인 대비 4배 빠르게 실행했습니다. 이 결과는 개방형 AI를 발전시키는 데 무엇이 필요한지 보여 줍니다. 바로 개방형 모델, 개발자가 들여다보고 확장할 수 있는 학습 소프트웨어, 그리고 오늘날 모델 규모에 맞춰 만든 시스템입니다.
 > Meta’s PyTorch team and NVIDIA sped up a workload modeled on Muse Spark Open pretraining by 4x on NVIDIA Vera Rubin NVL72 versus an initial NVIDIA GB300 NVL72 baseline, with TorchTitan, the open source, PyTorch-native training platform. The result reflects what advancing open AI takes: open models, training software developers can inspect and extend, and systems built for the scale of today’s models.
 
-이번 결과는 Meta가 구축하고 있는 조기 도입(early-access) Vera Rubin NVL72 시스템에서 측정했습니다. 여기에는 하드웨어와 소프트웨어의 깊은 공동 설계(co-design)가 반영되어 있습니다. 랙 규모(rack-scale)의 NVL72는 전문가 혼합(mixture-of-experts, MoE) 모델의 학습과 배포를 위해 만들어졌습니다. 두 팀의 엔지니어들은 이 아키텍처를 최대한 활용하도록 TorchTitan을 이번 Muse Spark Open 사전 학습 워크로드에 맞춰 함께 최적화했습니다.
+이번 결과는 Meta가 구축하고 있는 정식 출시 전에 먼저 제공된(early-access) Vera Rubin NVL72 시스템에서 측정했습니다. 여기에는 하드웨어와 소프트웨어의 긴밀한 공동 설계(co-design)가 반영되어 있습니다. 랙 규모(rack-scale)의 NVL72는 전문가 혼합(mixture-of-experts, MoE) 모델의 학습과 배포를 위해 만들어졌습니다. 두 팀의 엔지니어들은 이 아키텍처를 최대한 활용하도록 TorchTitan을 이번 Muse Spark Open 사전 학습 워크로드에 맞춰 함께 최적화했습니다.
 > These results were measured on early-access Vera Rubin NVL72 systems that Meta is standing up. They reflect deep hardware-software co-design: the rack-scale NVL72 is built for mixture-of-experts (MoE) training and deployment. Engineers from both teams co-optimized TorchTitan for this Muse Spark Open pretraining workload to take full advantage of its architecture.
 
 이번 성과가 하나의 결과에 그치지 않고 쓸모가 있는 이유는 개방성에 있습니다. 모델 가중치와 학습 코드는 모두 공개되어 있고, 소프트웨어 개선 사항도 PyTorch와 TorchTitan 업스트림(upstream)에 반영했습니다. 이번 글에서 사용한 벤치마크 레시피도 곧 TorchTitan에 업스트림될 예정이므로, 개발자는 이 결과를 어떻게 얻었는지 확인하고 이를 바탕으로 자신의 작업을 발전시킬 수 있습니다.
@@ -38,7 +38,7 @@ Meta의 PyTorch 엔지니어링 디렉터인 Jana van Greunen은 "TorchTitan은 
 
 ## 내부 구조: 성능을 이끄는 요소 / Under the hood: What drives the performance
 
-4배의 속도 향상은 하드웨어와 소프트웨어를 함께 설계한 결과입니다. NVIDIA GB300 NVL72에서 측정한 초기 MXFP8 베이스라인에서 출발해, TorchTitan을 Muse Spark Open에 맞춰 함께 최적화하자 하드웨어를 바꾸지 않고 GB300 NVL72에서만 처리량이 2배가 되었습니다. 여기에 Vera Rubin NVL72에서 추가로 최적화해 처리량이 다시 2배가 되었고, 합쳐서 4배가 되었습니다.
+4배의 속도 향상은 하드웨어와 소프트웨어를 함께 설계한 결과입니다. NVIDIA GB300 NVL72에서 측정한 초기 MXFP8 베이스라인에서 출발해, TorchTitan을 Muse Spark Open에 맞춰 함께 최적화하자 GB300 NVL72만으로도 처리량이 2배가 되었습니다. 여기에 Vera Rubin NVL72에서 추가로 최적화해 처리량이 다시 2배가 되었고, 합쳐서 4배가 되었습니다.
 > The 4x speedup comes from hardware and software co-design. Starting from our initial MXFP8 baseline on NVIDIA GB300 NVL72, co-optimizing TorchTitan for Muse Spark Open doubled throughput on GB300 NVL72 alone. Further optimizations on Vera Rubin NVL72 added another 2x, for a combined 4x.
 
 NVIDIA GB300 NVL72와 Vera Rubin NVL72는 모두 전문가 혼합 모델을 위해 설계되었습니다. 두 시스템은 빠른 저정밀도(low-precision) 연산과 고대역폭 NVLink 연결을 함께 갖추고 있으며, MoE 학습에는 이 두 가지가 모두 필요합니다. 각 토큰이 고른 전문가(expert)의 연산을 효율적으로 처리하는 능력과, 여러 GPU에 흩어진 전문가 사이로 토큰을 빠르게 옮기는 능력입니다. TorchTitan은 이 두 가지를 모두 최대한 활용하도록 Muse Spark Open에 맞춰 함께 최적화되었습니다.
@@ -57,12 +57,12 @@ NVIDIA GB300 NVL72와 Vera Rubin NVL72는 모두 전문가 혼합 모델을 위�
 
 ### TorchTitan과 PyTorch / TorchTitan and PyTorch
 
-- **조합 가능한 병렬화(Composable parallelism):** FSDP2 샤딩, 긴 시퀀스를 여러 GPU에 나누는 컨텍스트 병렬화(context parallelism), GPU 64개 전체에 걸친 전문가 병렬화(expert parallelism)를 하나의 레시피로 결합
+- **조합 가능한 병렬화(Composable parallelism):** FSDP2 샤딩, 긴 시퀀스를 여러 GPU에 나누는 컨텍스트 병렬화(context parallelism), GPU 64개 전체에 걸친 전문가 병렬화(expert parallelism)를 하나의 레시피로 결합합니다.
 - **Dist-MoE:** 토큰을 버리지 않는(dropless) MoE 구현입니다. NVIDIA SM100+ GPU용 통신-연산 융합 커널을 CuTe DSL로 작성해 제공하며, 이 커널은 이론적 한계에 가까운(speed-of-light) 성능을 냅니다. TMA, Tensor Core MMA, 워프 그룹 특화(warp group specialization), NVLink를 통한 대칭 GPU 메모리(symmetric GPU memory), MXFP8/NVFP4 혼합 정밀도 실행, CUDA Graphs, 동적으로 패킹되는 활성화 버퍼를 사용해, 동적으로 라우팅되는 토큰을 버리지 않고 효율적으로 처리합니다.
 - **활성화 오프로딩(Activation offloading):** GPU 메모리를 확보하고, 역방향 패스(backward pass)에서 활성화를 다시 계산할 필요를 줄입니다. NVLink-C2C가 CPU와 GPU를 고대역폭으로 연결하므로, 오프로딩이 전체 학습 처리량을 높일 만큼 빨라집니다.
-- **FlashAttention 4:** 가변 길이 시퀀스를 지원하는 빠른 어텐션 커널
-- **MXFP8 학습(MXFP8 training):** MoE 전문가와 일부 선형 계층에 저정밀도 연산을 적용하고, 정확도를 지키기 위해 FP32 마스터 가중치(master weights)를 유지
-- **옵티마이저 상태 오프로딩(Optimizer state offloading):** NVLink-C2C를 통해 옵티마이저 상태를 CPU 메모리로 옮겨, 816B 매개변수 모델이 랙 하나에 들어가게 합니다
+- **FlashAttention 4:** 가변 길이 시퀀스를 지원하는 빠른 어텐션 커널입니다.
+- **MXFP8 학습(MXFP8 training):** MoE 전문가와 일부 선형 계층에 저정밀도 연산을 적용하고, 정확도를 지키기 위해 FP32 마스터 가중치(master weights)를 유지합니다.
+- **옵티마이저 상태 오프로딩(Optimizer state offloading):** NVLink-C2C를 통해 옵티마이저 상태를 CPU 메모리로 옮겨, 816B 매개변수 모델이 랙 하나에 들어가게 합니다.
 
 > - **Composable parallelism:** FSDP2 sharding, context parallelism to split long sequences across GPUs, and expert parallelism across all 64 GPUs, combined in a single recipe
 > - **Dist-MoE:** A dropless MoE implementation provides speed-of-light fused communication and compute kernels written in CuTe DSL for NVIDIA SM100+ GPUs, using TMA, Tensor Core MMA, warp group specialization, symmetric GPU memory over NVLink, MXFP8/NVFP4 mixed-precision execution, CUDA Graphs, and dynamically packed activation buffers to efficiently process dynamically routed tokens without token dropping.
@@ -152,4 +152,4 @@ torchrun --nnodes=16 --nproc-per-node=4 --numa-binding=node \
 | PyTorch | nightly 2.16.0.dev20261119+cu134 (git daf1a40a5de981f7cab47fed4dd9883b1581cd63) | nightly 2.16.0.dev20261116+cu134 |
 | Dist-MoE | b76e0e042b4e97731fec981e974d375eb8eeed8b | b76e0e042b4e97731fec981e974d375eb8eeed8b |
 | torch\_remat | 71905a6e60123a9adadd4d0cd5acae4e3cb8ba88 | 6c05e8d8d6895a60dcc02674af0774b28155b5af |
-| attention-gym | v0.0.20 (7adfbadb06c30eeea82dc3f050ae25512d44088e)에 attention-gym#651의 수정하지 않은 커밋(d08fdce601ef0ea6c925e970442b3dda26e79752)을 더한 것. PR head만으로는 이 TorchTitan 리비전이 임포트하는 모듈이 빠져 있습니다 | 동일 |
+| attention-gym | v0.0.20 (7adfbadb06c30eeea82dc3f050ae25512d44088e)에 attention-gym#651의 수정하지 않은 커밋(d08fdce601ef0ea6c925e970442b3dda26e79752)을 더한 것. PR head만으로는 이 TorchTitan 리비전이 임포트하는 모듈이 빠져 있습니다. | 동일 |
