@@ -1,9 +1,16 @@
-{% assign current = page.url | downcase | remove: ".html" | split: '/' %}
+{% assign navigation_url = page.url | prepend: '/' | remove: 'index.html' | append: '/' | replace: '//', '/' %}
+{% assign current = navigation_url | downcase | remove: '.html' | split: '/' %}
+{% assign active_navigation = page.navigation_key | default: current[1] %}
+{% if page.collection == 'events' %}
+  {% assign today = site.time | date: '%Y-%m-%d' %}
+  {% if page.event_date < today %}{% assign active_navigation = 'materials' %}{% endif %}
+{% endif %}
 
 <div class="header-container">
-  <a class="header-logo" href="{{ site.url }}{{ site.baseurl }}" aria-label="PyTorchKR"></a>
+  <a class="header-logo" href="{{ '/' | relative_url }}" aria-label="PyTorchKR 홈"></a>
 
   {% include main_menu.html %}
 
-  <a class="main-menu-open-button" href="#" data-behavior="open-mobile-menu"></a>
+  <button type="button" class="main-menu-open-button" data-behavior="open-mobile-menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-navigation">메뉴</button>
+  <noscript><a class="menu-fallback" href="#site-menu">메뉴 ↓</a></noscript>
 </div>

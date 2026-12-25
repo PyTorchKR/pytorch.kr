@@ -1,0 +1,40 @@
+{% assign item = include.item %}
+{% capture relations %}
+  {% for group in site.groups %}
+    {% if group.published == false or group.url == page.url %}{% continue %}{% endif %}
+    {% if item.group_ids contains group.uid %}
+      <a href="{{ group.url | relative_url }}"><span>{% if group.group_type == 'series' %}행사 시리즈{% else %}관련 모임{% endif %}</span> {{ group.title | escape }}</a>
+    {% endif %}
+  {% endfor %}
+  {% for project in site.projects %}
+    {% if project.published == false or project.url == page.url %}{% continue %}{% endif %}
+    {% if item.collection == 'groups' %}
+      {% unless project.group_ids contains item.uid %}{% continue %}{% endunless %}
+    {% else %}
+      {% unless item.project_ids contains project.uid %}{% continue %}{% endunless %}
+    {% endif %}
+    <a href="{{ project.url | relative_url }}"><span>관련 프로젝트</span> {{ project.title | escape }}</a>
+  {% endfor %}
+  {% if item.collection == 'groups' or item.collection == 'projects' %}
+    {% assign records = site.events | where_exp: 'record', 'record.published != false' | sort: 'event_date' %}
+    {% if item.collection == 'groups' %}
+      {% assign records = records | where_exp: 'record', 'record.group_ids contains item.uid' %}
+    {% else %}
+      {% assign records = records | where_exp: 'record', 'record.project_ids contains item.uid' %}
+    {% endif %}
+    {% if records.size > 0 %}
+      {% if include.card %}
+        {% assign today = site.time | date: '%Y-%m-%d' %}
+        {% assign next_event = records | where: 'event_status', 'scheduled' | where_exp: 'record', 'record.event_date >= today' | first %}
+        {% assign latest = records | where: 'event_status', 'held' | last %}
+        {% assign highlight = next_event | default: latest %}
+        {% if highlight %}<a href="{{ highlight.url | relative_url }}"><span>{% if next_event %}다음 행사{% else %}최근 행사{% endif %}</span> {{ highlight.title | escape }}</a>{% endif %}
+      {% endif %}
+      {% unless include.card and highlight and records.size == 1 %}
+        <a href="{% unless item.url == page.url %}{{ item.url | relative_url }}{% endunless %}#related-events"><span>관련 행사</span> 일정과 기록 {{ records.size }}건</a>
+      {% endunless %}
+    {% endif %}
+  {% endif %}
+{% endcapture %}
+{% assign relations = relations | strip %}
+{% if relations != '' %}<div class="activity-relations">{{ relations }}</div>{% endif %}

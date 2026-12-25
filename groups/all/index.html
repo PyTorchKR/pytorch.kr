@@ -1,0 +1,17 @@
+---
+layout: general
+community_page: true
+navigation_key: groups
+title: 전체 모임·행사 시리즈
+summary: 관심 분야에 맞는 모임과 프로젝트, 정기 세미나와 컨퍼런스의 회차별 기록을 찾을 수 있습니다.
+hero_image: /assets/images/about-background.jpg
+---
+<nav class="content-breadcrumb" aria-label="현재 위치"><a href="{{ '/groups/' | relative_url }}">모임</a><span aria-hidden="true">/</span><span>전체 목록</span></nav>
+<section class="content-section">
+  <h2>모임·스터디</h2>
+  {% include activity_directory.html collection='groups' type='community' %}
+</section>
+<section class="content-section">
+  <h2>행사 시리즈</h2>
+  {% include activity_directory.html collection='groups' type='series' %}
+</section>
