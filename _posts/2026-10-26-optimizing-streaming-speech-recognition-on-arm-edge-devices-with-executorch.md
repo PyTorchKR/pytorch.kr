@@ -22,7 +22,7 @@ org_link: https://pytorch.org/blog/optimizing-streaming-speech-recognition-on-ar
 이번 글에서는 다음 내용을 배웁니다:
 
 1. ExecuTorch가 PyTorch 모델을 최적화된 Arm CPU 커널에 연결하는 방식
-2. 스트리밍 ASR에 별도의 품질 평가가 필요한 이유와, 청크가 길수록 지연 시간이 늘어나는 대신 최종 전사 결과의 정확도가 높아지는 방식
+2. 스트리밍 ASR에 별도의 품질 평가가 필요한 이유와, 긴 청크가 지연 시간을 늘리는 대신 최종 전사 결과의 정확도를 어떻게 높이는지
 3. [Arm SME2(Scalable Matrix Extension 2)](https://learn.arm.com/learning-paths/cross-platform/multiplying-matrices-with-sme2/overview/)가 FP16과, 채널별(per-channel) 가중치를 사용하는 INT8 양자화(QC8W)에서 전체 ASR 처리 시간을 줄이는 방식
 4. 모델 연산자(operator) 시간 측정과 네이티브 커널 샘플을 결합해 성능을 이해하고 남은 병목을 찾는 방법
 5. 정확도와 지연 시간 목표를 맞추기 위해 청크 크기와 정밀도를 함께 고르는 방법
@@ -143,7 +143,7 @@ ETDump 시간은 인코더, 예측기, 결합기 네트워크 전체에 걸쳐 �
 **속도 향상의 대부분은 GEMM에서 나옵니다.**
 > **GEMM drives most of the speedup.**
 
-SME2를 켜면 GEMM 시간이 **FP16은 8.2초에서 3.1초로**, **QC8W는 4.1초에서 2.0초로** 줄어듭니다. GEMM은 여전히 실행 시간에서 가장 큰 부분이지만, 전체 처리 시간에서 차지하는 비중은 FP16에서 84%에서 67%로, QC8W에서 78%에서 62%로 줄어듭니다. 데이터 이동은 두 빌드에서 걸리는 시간이 거의 같으므로, GEMM이 빨라질수록 상대적 비중이 커집니다. FP16은 8%에서 17%로, QC8W는 9%에서 17%로 늘어납니다. 이렇게 남은 작업이 전체 속도 향상을 제한하며, 추가 최적화의 대상이 됩니다.
+SME2를 켜면 GEMM 시간이 **FP16은 8.2초에서 3.1초로**, **QC8W는 4.1초에서 2.0초로** 줄어듭니다. GEMM은 여전히 실행 시간에서 가장 큰 부분이지만, 전체 처리 시간에서 차지하는 비중은 FP16의 경우 84%에서 67%로, QC8W의 경우 78%에서 62%로 줄어듭니다. 데이터 이동은 두 빌드에서 걸리는 시간이 거의 같으므로, GEMM이 빨라질수록 상대적 비중이 커집니다. FP16은 8%에서 17%로, QC8W는 9%에서 17%로 늘어납니다. 이렇게 남은 작업이 전체 속도 향상을 제한하며, 추가 최적화의 대상이 됩니다.
 > Enabling SME2 reduces GEMM time from **8.2 to 3.1 seconds for FP16** and **4.1 to 2.0 seconds for QC8W**. GEMM remains the largest part of the run, though its share of total processing time falls from 84% to 67% for FP16 and 78% to 62% QC8W. Data movement takes roughly the same time for both builds, so its relative share grows as GEMM accelerates: from 8% to 17% for FP16 and 9% to 17% for QC8W. This remaining work limits the overall speedup and offers a target for further optimization.
 
 ## 어떤 커널이 실행되었을까? / Which kernels ran?
@@ -188,7 +188,7 @@ x축은 **첫 토큰까지 걸리는 시간의 조건부 추정값**으로, 오�
 예시로 **WER 상한을 13%** 로 두면, FP16과 QC8W 모두 **320, 560, 1,120ms** 청크 크기에서 기준을 충족합니다. 320ms 청크는 더 빠른 응답에 유리하며, WER은 **FP16이 12.67%**, **QC8W가 12.97%** 입니다. 청크가 길수록 정확도가 높아져 1,120ms에서 각각 **11.50%** 와 **11.72%** 에 이르지만, 전사 결과가 나타나기 시작하기 전에 더 많은 오디오가 도착해야 합니다.
 > For an illustrative **13% WER ceiling**, both FP16 and QC8W qualify at **320, 560, and 1,120 ms** chunk sizes. The 320 ms chunks favor earlier responses, with **12.67% WER for FP16** and **12.97% for QC8W**. Longer chunks improve accuracy, reaching **11.50%** and **11.72%**, respectively, at 1,120 ms, but require more audio to arrive before transcripts begin to appear.
 
-**지연 시간 예산이 800ms**라면, 두 정밀도 모두 **320ms**와 **560ms**에서 예산 안에 들어오고, 예시로 든 **WER 상한 13%** 보다도 낮습니다. 320ms 구성은 더 빠른 응답에, 560ms 구성은 더 나은 정확도에 유리합니다. 560ms에서 FP16은 **12.01% WER**과 추정 지연 **691ms**를, QC8W는 **12.26%** 와 **660ms**를 보입니다. 이 경우 80ms 구성은 두 정밀도 모두 WER 목표를 충족하지 못합니다. 반대로 1,120ms 구성은 두 정밀도 모두 지연 시간 예산을 넘습니다.
+**지연 시간 예산이 800ms**라면, 두 정밀도 모두 **320ms**와 **560ms**에서 예산 안에 들어오고, WER도 예시로 든 **상한 13%** 보다 낮습니다. 320ms 구성은 더 빠른 응답에, 560ms 구성은 더 나은 정확도에 유리합니다. 560ms에서 FP16은 **12.01% WER**과 추정 지연 **691ms**를, QC8W는 **12.26%** 와 **660ms**를 보입니다. 이 경우 80ms 구성은 두 정밀도 모두 WER 목표를 충족하지 못합니다. 반대로 1,120ms 구성은 두 정밀도 모두 지연 시간 예산을 넘습니다.
 > For an **800 ms latency budget**, both precisions at **320 ms** and **560 ms** fall within the budget and also below the illustrated **13% WER ceiling**. The 320 ms configurations favor earlier responses while 560 ms gives better accuracy. At 560 ms, FP16 combines **12.01% WER** with an estimated **691 ms** delay, while QC8W combines **12.26%** with **660 ms**. Here, both 80 ms configurations miss the WER target. Conversely, both 1,120 ms configurations miss the latency budget.
 
 ## 결론: 개발자에게 주는 의미 / Conclusion: What does this mean for developers
