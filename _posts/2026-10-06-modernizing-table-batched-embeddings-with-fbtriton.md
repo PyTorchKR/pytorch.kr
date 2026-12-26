@@ -149,7 +149,7 @@ TBE 역전파의 핵심 로직은 다음과 같습니다. 배치 안 어디에�
 
 *역주: 원문에는 '문제 4(Problem 4)' 제목이 없습니다. 다음 문단부터가 문제 4에 해당하는 내용으로 보입니다.*
 
-어떤 런이 긴지는 데이터에 따라 달라 GPU에서만 알 수 있습니다. 이 개수를 `.item()`으로 다시 읽어 오면 역전파 때마다 `cudaStreamSynchronize`가 일어납니다.
+어떤 런이 긴지는 데이터에 따라 달라 GPU에서만 알 수 있습니다. 긴 런의 개수를 `.item()`으로 다시 읽어 오면 역전파 때마다 `cudaStreamSynchronize`가 일어납니다.
 > Which runs are long is data-dependent and known only on the GPU, and reading those counts back with `.item()` is a `cudaStreamSynchronize` every backward.
 
 **해결: 형태 정보를 GPU에 둡니다.** 작업 공간은 인덱스 개수로 계산한 상한에 맞춰 미리 할당하고, 분류는 스트림 압축(stream compaction)을 위해 원자적 카운터를 쓰는 커널에서 실행합니다:
