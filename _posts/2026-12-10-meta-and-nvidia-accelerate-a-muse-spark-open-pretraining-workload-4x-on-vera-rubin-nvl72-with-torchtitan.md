@@ -21,7 +21,7 @@ org_title: "Meta and NVIDIA Accelerate a Muse Spark Open Pretraining Workload 4�
 org_link: https://pytorch.org/blog/meta-and-nvidia-accelerate-a-muse-spark-open-pretraining-workload-4x-on-vera-rubin-nvl72-with-torchtitan/
 ---
 
-Meta의 PyTorch 팀과 NVIDIA는 오픈소스이자 PyTorch 네이티브 학습 플랫폼인 TorchTitan을 사용해, Muse Spark Open 사전 학습(pretraining)을 본뜬 워크로드를 NVIDIA Vera Rubin NVL72에서 초기 NVIDIA GB300 NVL72 베이스라인 대비 4배 빠르게 실행했습니다. 이 결과는 개방형 AI를 발전시키는 데 무엇이 필요한지 보여 줍니다. 바로 개방형 모델, 개발자가 들여다보고 확장할 수 있는 학습 소프트웨어, 그리고 오늘날 모델 규모에 맞춰 만든 시스템입니다.
+Meta의 PyTorch 팀과 NVIDIA는 오픈소스이자 PyTorch 네이티브 학습 플랫폼인 TorchTitan을 사용해, Muse Spark Open 사전 학습(pretraining)을 본뜬 워크로드를 NVIDIA Vera Rubin NVL72에서 초기 NVIDIA GB300 NVL72 기준선 대비 4배 빠르게 실행했습니다. 이 결과는 개방형 AI를 발전시키는 데 무엇이 필요한지 보여 줍니다. 바로 개방형 모델, 개발자가 들여다보고 확장할 수 있는 학습 소프트웨어, 그리고 오늘날 모델 규모에 맞춰 만든 시스템입니다.
 > Meta’s PyTorch team and NVIDIA sped up a workload modeled on Muse Spark Open pretraining by 4x on NVIDIA Vera Rubin NVL72 versus an initial NVIDIA GB300 NVL72 baseline, with TorchTitan, the open source, PyTorch-native training platform. The result reflects what advancing open AI takes: open models, training software developers can inspect and extend, and systems built for the scale of today’s models.
 
 이번 결과는 Meta가 정식 출시 전에 먼저 제공받아(early-access) 구축하고 있는 Vera Rubin NVL72 시스템에서 측정했습니다. 여기에는 하드웨어와 소프트웨어의 긴밀한 공동 설계(co-design)가 반영되어 있습니다. 랙 규모(rack-scale)의 NVL72는 전문가 혼합(mixture-of-experts, MoE) 모델의 학습과 배포를 위해 만들어졌습니다. 두 팀의 엔지니어들은 이 아키텍처를 최대한 활용하도록 TorchTitan을 이번 Muse Spark Open 사전 학습 워크로드에 맞춰 함께 최적화했습니다.
@@ -38,7 +38,7 @@ Meta의 PyTorch 엔지니어링 디렉터인 Jana van Greunen은 "TorchTitan은 
 
 ## 내부 구조: 성능을 이끄는 요소 / Under the hood: What drives the performance
 
-4배의 속도 향상은 하드웨어와 소프트웨어를 함께 설계한 결과입니다. NVIDIA GB300 NVL72에서 측정한 초기 MXFP8 베이스라인에서 출발해, TorchTitan을 Muse Spark Open에 맞춰 함께 최적화하자 GB300 NVL72만으로도 처리량이 2배가 되었습니다. 여기에 Vera Rubin NVL72에서 추가로 최적화해 처리량이 다시 2배가 되었고, 합쳐서 4배가 되었습니다.
+4배의 속도 향상은 하드웨어와 소프트웨어를 함께 설계한 결과입니다. NVIDIA GB300 NVL72에서 측정한 초기 MXFP8 기준선에서 출발해, TorchTitan을 Muse Spark Open에 맞춰 함께 최적화하자 GB300 NVL72만으로도 처리량이 2배가 되었습니다. 여기에 Vera Rubin NVL72에서 추가로 최적화해 처리량이 다시 2배가 되었고, 합쳐서 4배가 되었습니다.
 > The 4x speedup comes from hardware and software co-design. Starting from our initial MXFP8 baseline on NVIDIA GB300 NVL72, co-optimizing TorchTitan for Muse Spark Open doubled throughput on GB300 NVL72 alone. Further optimizations on Vera Rubin NVL72 added another 2x, for a combined 4x.
 
 NVIDIA GB300 NVL72와 Vera Rubin NVL72는 모두 전문가 혼합 모델을 위해 설계되었습니다. 두 시스템은 빠른 저정밀도(low-precision) 연산과 고대역폭 NVLink 연결을 함께 갖추고 있으며, MoE 학습에는 이 두 가지가 모두 필요합니다. 토큰마다 선택된 전문가(expert)의 연산을 효율적으로 처리하는 능력과, 여러 GPU에 흩어진 전문가 사이로 토큰을 빠르게 옮기는 능력입니다. TorchTitan은 이 두 가지를 모두 최대한 활용하도록 Muse Spark Open에 맞춰 함께 최적화되었습니다.
@@ -76,10 +76,10 @@ NVIDIA GB300 NVL72와 Vera Rubin NVL72는 모두 전문가 혼합 모델을 위�
 
 ## 벤치마크 설정과 결과 / Benchmark Setup and Results
 
-랙 하나에서 GPU 64개를 사용해 시퀀스 길이 32K, 스텝당 약 2.1M 토큰으로 짧은 벤치마크를 실행해 정상 상태(steady-state) 처리량을 측정했으며, NVIDIA GB300 NVL72를 베이스라인으로 삼았습니다. 이 워크로드는 최적화한 실행에서는 강제로 균형을 맞춘(force-balanced) 전문가 라우팅을, 초기 베이스라인에서는 학습된 라우팅(learned routing)을 사용합니다.
+랙 하나에서 GPU 64개를 사용해 시퀀스 길이 32K, 스텝당 약 2.1M 토큰으로 짧은 벤치마크를 실행해 정상 상태(steady-state) 처리량을 측정했으며, NVIDIA GB300 NVL72를 기준선으로 삼았습니다. 이 워크로드는 최적화한 실행에서는 강제로 균형을 맞춘(force-balanced) 전문가 라우팅을, 초기 기준선에서는 학습된 라우팅(learned routing)을 사용합니다.
 > We measured steady-state throughput over short benchmark runs on a single rack with 64 GPUs, a 32K sequence length and approximately 2.1M tokens per step, using NVIDIA GB300 NVL72 as the baseline. This workload uses force-balanced expert routing in the optimized runs, and learned routing in the initial baseline.
 
-Vera Rubin NVL72 랙 하나에서 TorchTitan은 Muse Spark Open 학습 시 GPU당 처리량이 초기 NVIDIA GB300 NVL72 베이스라인의 최대 4배에 달했습니다(MXFP8 기준이며, BF16은 약 3배).
+Vera Rubin NVL72 랙 하나에서 TorchTitan은 Muse Spark Open 학습 시 GPU당 처리량이 초기 NVIDIA GB300 NVL72 기준선의 최대 4배에 달했습니다(MXFP8 기준이며, BF16은 약 3배).
 > On a single Vera Rubin NVL72 rack, TorchTitan delivered up to 4x the per-GPU training throughput of the initial NVIDIA GB300 NVL72 baseline on Muse Spark Open (MXFP8; BF16 reached about 3x).
 
 ### MXFP8, GPU 64개, 시퀀스 길이 32K / MXFP8, 64 GPUs, 32K seq
@@ -146,7 +146,7 @@ torchrun --nnodes=16 --nproc-per-node=4 --numa-binding=node \
 소프트웨어 의존성은 다음과 같습니다:
 > The software dependencies are:
 
-| 구성 요소 / Component | 후보 구성 / Candidates | 베이스라인 / Baselines |
+| 구성 요소 / Component | 후보 구성 / Candidates | 기준선 / Baselines |
 | --- | --- | --- |
 | TorchTitan | 814df1c9e892f0e45bb2af5523c1968c52e7262b 시점의 #6252에 #6020의 활성화 오프로딩 변경 사항을 더한 것 | bf1558c02ecbe4d9855f623b1a98222e4e36c44e 시점의 #6136 |
 | PyTorch | nightly 2.16.0.dev20261119+cu134 (git daf1a40a5de981f7cab47fed4dd9883b1581cd63) | nightly 2.16.0.dev20261116+cu134 |
