@@ -28,7 +28,7 @@ TBE(Table-Batched Embedding) 커널은 GPU 연산 한 번으로 여러 테이블
 - **그리드(Grid).** 일반 실행은 `ceil(B / BAGS_PER_PROGRAM)`개의 프로그램을 사용합니다. 각 프로그램은 B×T 그리드를 실행하는 대신 T개의 특징(feature)을 순회합니다.
 - **수집 폭(Gather width).** 내부 루프는 서로 독립적인 행 로드를 4개 발행합니다. 튜닝된 2-백(two-bag) 경로는 8개를 발행합니다.
 - **프로그램당 백 수(Bags per program).** VBE가 아니고 FP32도 아닌 대규모 워크로드는 프로그램당 백 2개를 사용합니다. 히스토그램 특징을 따로 떼어 내면, 남은 일반 특징 범위는 4개를 사용합니다. 그 밖의 형태(shape)는 1개를 사용합니다.
-- **인덱스와 오프셋 폭(Index and offset width).** TorchRec은 선형화된 범위가 2^31 미만에 들어가면 구성(config)에 따라 int32 인덱스와 오프셋을 받습니다. 이렇게 하면 기본값은 int64로 유지하면서도 인덱스/오프셋 저장 공간과 CUB 기수 정렬(radix sort)의 키 폭을 절반으로 줄입니다.
+- **인덱스와 오프셋 폭(Index and offset width).** TorchRec은 선형화된 범위가 2^31 미만이면 구성(config)에 따라 int32 인덱스와 오프셋을 받습니다. 이렇게 하면 기본값은 int64로 유지하면서도 인덱스/오프셋 저장 공간과 CUB 기수 정렬(radix sort)의 키 폭을 절반으로 줄입니다.
 - **누적(Accumulation).** FP16/BF16 가중치는 FP32로 누적합니다. FP32 가중치는 큰 D에서 정확도를 지키기 위해 FP64로 누적합니다.
 
 > - **Grid.** The generic launch uses `ceil(B / BAGS_PER_PROGRAM)` programs. Each program loops over T features instead of launching a B×T grid.
@@ -119,7 +119,7 @@ TBE 역전파의 핵심 로직은 다음과 같습니다. 배치 안 어디에�
 프로그램 하나가 2백만 건의 조회를 순회하는 동안 GPU는 놀고 있고, 반대로 조회가 1건뿐인 수많은 런(긴 꼬리)은 하는 일이 거의 없는데도 런마다 드는 비용을 고스란히 치릅니다.
 > A single program walking two million lookups leaves the GPU idle, while a huge tail of one-lookup runs pays full per-run cost for almost no work.
 
-**해결 1.1: 긴 런 나누기.** 임계값 이상인 런은 split-K 방식처럼 256개 조회 단위의 고정 청크로 나뉩니다. 2백만 조회짜리 런은 대략 8천 개의 하위 프로그램이 되므로, 한 행의 작업만으로도 머신 전체를 채울 수 있습니다.
+**해결 1.1: 긴 런 나누기.** 임계값 이상인 런은 split-K 방식처럼 256개 조회 단위의 고정 청크로 나뉩니다. 2백만 조회짜리 런은 대략 8천 개의 하위 프로그램이 되므로, 한 행의 작업만으로도 GPU 전체를 채울 수 있습니다.
 > **Solution 1.1: split long runs.** Runs at or above the threshold become fixed 256-lookup chunks, split-K style. A two-million-lookup run turns into roughly eight thousand sub-programs, enough to fill the machine from one row’s work.
 
 **해결 1.2:** [**CLC**](https://docs.nvidia.com/cutlass/latest/media/docs/cpp/blackwell_cluster_launch_control.html#blackwell-warp-specialized-persistent-kernel) **(**[**TLX Blackwell**](https://github.com/facebookexperimental/triton/pull/516)**)**. 커널은 한 번 시작되면 계속 상주(persist)하면서, 현재 'run\_id'를 마친 뒤 아직 맡은 프로그램이 없는(free) run\_id를 계속 가져옵니다(steal). 작업을 가져오는 데 성공하면 같은 블록에서 처리하고, 실패하면 커널이 종료됩니다. 이제 부하 불균형 문제를 해결하려고 run\_id 처리를 빈도에 따라 둘로 나누는 식의 소프트웨어 기반 해법을 쓸 필요가 없습니다. 대신 CLC가 하드웨어 기반 해법을 제공합니다.
@@ -146,6 +146,8 @@ TBE 역전파의 핵심 로직은 다음과 같습니다. 배치 안 어디에�
 
 **이를 극복하려고 차원별로 버킷(bucket)을 나눕니다.** 짧은 런은 분류 단계에서 `next_pow2(D)`마다 하나씩 있는 버킷으로 보내지고, 버킷마다 자체 `BLOCK_SIZE`로 실행합니다. 이 과정은 분류 커널에 합쳐지므로 추가 패스(pass) 비용이 없습니다. 프로파일링으로 확인해 보면, 이 방식으로 얻는 것은 점유율 향상이 아니라 레인 낭비 감소입니다.
 > **To overcome that, we bucket by dimension.** Short runs are routed to one bucket per `next_pow2(D)` during classification, each launching with its own `BLOCK_SIZE`. It folds into the classification kernel, so it costs no extra pass; profiling confirms it buys reduced lane waste, not occupancy.
+
+*역주: 원문에는 '문제 4(Problem 4)' 제목이 없습니다. 다음 문단부터가 문제 4에 해당하는 내용으로 보입니다.*
 
 어떤 런이 긴지는 데이터에 따라 달라 GPU에서만 알 수 있습니다. 이 개수를 `.item()`으로 다시 읽어 오면 역전파 때마다 `cudaStreamSynchronize`가 일어납니다.
 > Which runs are long is data-dependent and known only on the GPU, and reading those counts back with `.item()` is a `cudaStreamSynchronize` every backward.
@@ -213,13 +215,15 @@ GB200에서 307개 샤드 구성(서로 다른 형태 283개), 정확한 행 단
 
 ![두 구현이 전략을 바꾸는 지점 / Where the two implementations switch strategy](/assets/blog/2026-10-06-modernizing-table-batched-embeddings-with-fbtriton/7.png){:style="width:100%"}
 
-**속도 향상은 더 나은 메모리 처리량에서 나옵니다.** 이 구간의 한가운데에서 Triton은 패스 전체에서 같은 양의 DRAM 바이트를 옮기고(0.91배) 로드 요청은 29% 더 많이 발행하면서도 4.3배 빠르게 실행됩니다. Nsight Compute를 보면 차이가 어디서 나는지 알 수 있습니다. 이 형태를 맡는 CUDA 커널은 678 GB/s를 달성하는 반면, Triton 커널은 같은 점유율에서 3,948 GB/s(5.8배)를 달성합니다. SL = 32 바로 위에서는 CTA 전체 동기화 비용을 분산(amortize)할 만큼의 작업이 없고, Triton 경로에는 협력(cooperation) 자체가 없습니다.
+**속도 향상은 더 나은 메모리 처리량에서 나옵니다.** 이 구간(SL 32~256)의 깊숙한 곳에서 Triton은 패스 전체에서 같은 양의 DRAM 바이트를 옮기고(0.91배) 로드 요청은 29% 더 많이 발행하면서도 4.3배 빠르게 실행됩니다. Nsight Compute를 보면 차이가 어디서 나는지 알 수 있습니다. 이 형태를 맡는 CUDA 커널은 678 GB/s를 달성하는 반면, Triton 커널은 같은 점유율에서 3,948 GB/s(5.8배)를 달성합니다. SL = 32 바로 위에서는 CTA 전체 동기화 비용을 분산(amortize)할 만큼의 작업이 없고, Triton 경로에는 협력(cooperation) 자체가 없습니다.
 > **The speedup is from better memory throughputput.** Deep in that band Triton runs 4.3x faster while moving the same DRAM bytes across the pass (0.91x) and issuing 29% more load requests. Nsight Compute shows where the difference lives: the CUDA kernel carrying this shape achieves 678 GB/s, versus 3,948 GB/s for the Triton kernel (5.8x) at identical occupancy. Just above SL = 32 there is nothing to amortize CTA-wide synchronization against, and Triton’s path has no cooperation at all.
 
 ![Nsight Compute: 비슷한 바이트, 5.8배의 달성 대역폭 / Nsight Compute: comparable bytes, 5.8x the achieved bandwidth](/assets/blog/2026-10-06-modernizing-table-batched-embeddings-with-fbtriton/8.png){:style="width:100%"}
 
 성과는 구성 값에서 나왔습니다. 2절의 모든 수정은 구성 변경으로 노출됩니다. 템플릿으로 생성하는 CUDA에서 전환 지점이나 수집 폭을 바꾸려면, 어떤 커널이 무엇을 처리할지부터 구조를 다시 짜야 합니다.
 > The wins came from config values. Every fix in Section 2 is exposed as a config change. Moving an escalation point or gather width in template-generated CUDA means restructuring which kernel handles what.
+
+*역주: 원문에는 '2절(Section 2)'로 표기되어 있으나, 여기서 말하는 수정은 4절에서 설명한 해결책을 가리키는 것으로 보입니다.*
 
 **Triton이 여전히 지는 곳.** 작업이 모두 길이 4 미만의 런에 있는 형태는 순수한 의존 로드 지연(dependent-load latency) 때문에 동등 수준(parity)에 못 미칩니다. CUDA의 행당 워프(warp-per-row) 방식이 런별 메타데이터 비용을 더 잘 분산합니다. 이런 형태는 307개 샤드 중 11개이고, 각각 약 1밀리초 미만입니다. SL = 256을 넘는 형태는 앞서지 않고 동등한 수준입니다. 이런 형태가 실제 워크로드에서 병목이 되면 더 투자하겠습니다.
 > **Where Triton still loses.** Shapes whose work is entirely in runs shorter than 4 sit below parity because of pure dependent-load latency; CUDA’s warp-per-row amortizes per-run metadata better. That is 11 of 307 shards, each under about a millisecond. Shapes above SL = 256 are at parity rather than ahead. We will invest more if they become a bottleneck on workloads.
