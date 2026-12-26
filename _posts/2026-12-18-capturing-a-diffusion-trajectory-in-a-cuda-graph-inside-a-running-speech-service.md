@@ -84,7 +84,7 @@ WAV 파일의 바이트를 비교했다면 실제로는 없는 차이가 나타�
 2. `capture_error_mode`는 버퍼 소유권과 함께 검증해야 하는 구성의 일부로 다루세요. 안전 스위치가 아닙니다.
 3. 요청별 무작위성은 캡처 바깥에서 뽑으세요.
 4. 파일 바이트를 비교하는 대신, 조건(conditioning) 입력을 고정하고 디코딩한 샘플로 검증하세요. 이때 평가 세트는 각자의 용도에 의미가 있을 만큼 커야 합니다.
-5. 시간을 측정할 때마다 측정 범위를 밝히세요. 로컬 런타임에서 얻은 이득과 배포 환경에서 얻은 이득은 서로 다른 주장입니다.
+5. 시간을 측정할 때마다 측정 범위를 밝히세요. 로컬 런타임에서 이득이 있다는 것과 배포 환경에서 이득이 있다는 것은 서로 다른 주장입니다.
 
 > 1. Test capture in the integrated process, with its other threads running. Our isolated graph code did not reveal this failure.
 > 2. Treat `capture_error_mode` as part of a configuration you validate, alongside buffer ownership. It is not a safety switch.
