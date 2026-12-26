@@ -12,7 +12,7 @@ org_link: https://pytorch.org/blog/capturing-a-diffusion-trajectory-in-a-cuda-gr
 
 ### 요약 / TL;DR
 
-`torch.cuda.graph`는 격리된 벤치마크에서는 간단히 쓸 수 있습니다. 더 어려운 교훈은 캡처한 그래프를, 다른 스레드에서 다른 작업이 실행되는 서비스로 옮겼을 때 나왔습니다. NVIDIA RTX PRO 6000 Blackwell GPU 1개에서 PyTorch 2.9와 NVIDIA CUDA 12.8을 사용해 확산 궤적(diffusion trajectory)을 캡처하자, 1분 길이 입력의 요청 시간 중앙값이 16.445초에서 12.916초로 약 21% 줄었습니다. 디코딩한 오디오 샘플은 평가 클립 232개 모두에서 기준선(baseline)과 일치했습니다. 이번 글에서는 무엇이 문제를 일으켰고, 무엇을 바꾸었으며, 결과를 어떻게 확인했는지 다룹니다.
+`torch.cuda.graph`는 격리된 벤치마크에서는 간단히 쓸 수 있습니다. 정작 어려운 문제는 캡처한 그래프를, 다른 스레드에서 다른 작업이 실행되는 서비스로 옮겼을 때 드러났습니다. NVIDIA RTX PRO 6000 Blackwell GPU 1개에서 PyTorch 2.9와 NVIDIA CUDA 12.8을 사용해 확산 궤적(diffusion trajectory)을 캡처하자, 1분 길이 입력의 요청 시간 중앙값이 16.445초에서 12.916초로 약 21% 줄었습니다. 디코딩한 오디오 샘플은 평가 클립 232개 모두에서 기준선(baseline)과 일치했습니다. 이번 글에서는 어떤 문제가 생겼고, 무엇을 바꾸었으며, 결과를 어떻게 확인했는지 다룹니다.
 > `torch.cuda.graph` is simple to use in an isolated benchmark. Our harder lesson came when we moved a captured graph into a service where other work runs on other threads. Using PyTorch 2.9 and NVIDIA CUDA 12.8 on one NVIDIA RTX PRO 6000 Blackwell GPU, a captured diffusion trajectory cut our median request time for a minute of input from 16.445 s to 12.916 s, about 21 percent, and the decoded audio samples matched the baseline on all 232 evaluation clips. This post covers what broke, what we changed and how we checked the result.
 
 ## 동기 / Motivation
@@ -83,7 +83,7 @@ WAV 파일의 바이트를 비교했다면 실제로는 없는 차이가 나타�
 1. 다른 스레드가 실행 중인 통합 프로세스 안에서 캡처를 시험하세요. 격리된 그래프 코드에서는 이번 실패가 드러나지 않았습니다.
 2. `capture_error_mode`는 버퍼 소유권과 함께 검증해야 하는 구성의 일부로 다루세요. 안전 스위치가 아닙니다.
 3. 요청별 무작위성은 캡처 바깥에서 뽑으세요.
-4. 파일 바이트를 비교하는 대신, 조건화(conditioning) 입력을 고정하고 디코딩한 샘플로 검증하세요. 이때 여러분에게 의미가 있을 만큼 큰 평가 세트를 사용하세요.
+4. 파일 바이트를 비교하는 대신, 조건(conditioning) 입력을 고정하고 디코딩한 샘플로 검증하세요. 이때 평가 세트는 각자의 용도에 의미가 있을 만큼 커야 합니다.
 5. 시간을 측정할 때마다 측정 범위를 밝히세요. 로컬 런타임에서 얻은 이득과 배포 환경에서 얻은 이득은 서로 다른 주장입니다.
 
 > 1. Test capture in the integrated process, with its other threads running. Our isolated graph code did not reveal this failure.
