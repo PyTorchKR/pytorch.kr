@@ -3,13 +3,12 @@ layout: blog_detail
 title: "FBTriton으로 테이블 배치 임베딩(TBE) 현대화하기"
 author: "Meta Team: Daohang Shi, Oleksandr Stashuk, Rupert Wu, Liangbei Xu, Rich Zhu"
 ext_author: Junghwan Park (박정환)
+image: /assets/blog/2026-10-06-modernizing-table-batched-embeddings-with-fbtriton/hero.png
 category: ["pytorch.org", "translation"]
 date: 2026-10-06 12:00:00
 org_title: "Modernizing Table Batched Embeddings with FBTriton"
 org_link: https://pytorch.org/blog/modernizing-table-batched-embeddings-with-fbtriton/
 ---
-
-![FBTriton으로 테이블 배치 임베딩(TBE) 현대화하기 대표 이미지 / Modernizing Table Batched Embeddings with FBTriton](/assets/blog/2026-10-06-modernizing-table-batched-embeddings-with-fbtriton/hero.png){:style="width:100%"}
 
 이번 글에서는 테이블 배치 임베딩(Table Batched Embedding, TBE)의 순전파(forward)와 역전파(backward)를 위한 FBTriton 커널 설계를 살펴봅니다. 이 핵심 연산자는 추천 시스템에서 샤딩(sharding)된 수천 개의 GPU에 걸쳐 임베딩 조회(lookup)를 처리합니다. Triton 구현은 이 워크로드에서 기존 CUDA 커널보다 높은 성능을 냅니다. 여기서는 아키텍처 설계를 설명하고, 측정한 성능 향상을 자세히 소개하고, 앞으로의 최적화 기회를 짚어 봅니다.
 > This post explores the FBTriton kernel design for Table Batched Embedding (TBE) forward and backward passes. These core operators handle embedding lookups across thousands of sharded GPUs within recommendation systems. Our Triton implementation successfully outperforms the legacy CUDA kernels on these workloads. Here, we explain the architectural design, detail the measured performance gains, and highlight future optimization opportunities.
@@ -27,10 +26,10 @@ TBE(Table-Batched Embedding) 커널은 GPU 연산 한 번으로 여러 테이블
 ### 일반 수집 경로 / The general gather path
 
 - **그리드(Grid).** 일반 실행은 `ceil(B / BAGS_PER_PROGRAM)`개의 프로그램을 사용합니다. 각 프로그램은 B×T 그리드를 실행하는 대신 T개의 특징(feature)을 순회합니다.
-- **수집 폭(Gather width).** 내부 루프는 서로 독립적인 행 로드를 4개 발행합니다. 튜닝된 2-백(two-bag) 경로는 8개를 발행합니다
-- **프로그램당 백 수(Bags per program).** VBE가 아니고 FP32도 아닌 대규모 워크로드는 프로그램당 백 2개를 사용합니다. 히스토그램 특징을 따로 떼어 내면, 남은 일반 특징 범위는 4개를 사용합니다. 그 밖의 형태(shape)는 1개를 사용합니다
-- **인덱스와 오프셋 폭(Index and offset width).** TorchRec은 선형화된 범위가 2^31 미만에 들어가면 구성(config)에 따라 int32 인덱스와 오프셋을 받습니다. 이렇게 하면 기본값은 int64로 유지하면서도 인덱스/오프셋 저장 공간과 CUB 기수 정렬(radix sort)의 키 폭을 절반으로 줄입니다
-- **누적(Accumulation).** FP16/BF16 가중치는 FP32로 누적합니다. FP32 가중치는 큰 D에서 정확도를 지키기 위해 FP64로 누적합니다
+- **수집 폭(Gather width).** 내부 루프는 서로 독립적인 행 로드를 4개 발행합니다. 튜닝된 2-백(two-bag) 경로는 8개를 발행합니다.
+- **프로그램당 백 수(Bags per program).** VBE가 아니고 FP32도 아닌 대규모 워크로드는 프로그램당 백 2개를 사용합니다. 히스토그램 특징을 따로 떼어 내면, 남은 일반 특징 범위는 4개를 사용합니다. 그 밖의 형태(shape)는 1개를 사용합니다.
+- **인덱스와 오프셋 폭(Index and offset width).** TorchRec은 선형화된 범위가 2^31 미만에 들어가면 구성(config)에 따라 int32 인덱스와 오프셋을 받습니다. 이렇게 하면 기본값은 int64로 유지하면서도 인덱스/오프셋 저장 공간과 CUB 기수 정렬(radix sort)의 키 폭을 절반으로 줄입니다.
+- **누적(Accumulation).** FP16/BF16 가중치는 FP32로 누적합니다. FP32 가중치는 큰 D에서 정확도를 지키기 위해 FP64로 누적합니다.
 
 > - **Grid.** The generic launch uses `ceil(B / BAGS_PER_PROGRAM)` programs. Each program loops over T features instead of launching a B×T grid.
 > - **Gather width.** The inner loop issues four independent row loads. The tuned two-bag path issues eight
@@ -45,7 +44,7 @@ TBE(Table-Batched Embedding) 커널은 GPU 연산 한 번으로 여러 테이블
 
 ### 범위 검사 / Bounds checking
 
-독립(standalone) 경로는 Triton 순전파 전에 개선된 CUDA 검증 단계를 사용합니다. B200에서 이 방식은 여러 워크로드에 걸쳐 범위 검사(bounds-check) 부분에서 최대 1.24배의 속도 향상을 얻습니다. `fused_bounds_check`를 켜면, 조건을 만족하는 커널이 잘못된 입력 텐서를 검증하고 바로잡습니다. 오프셋 검증과 수정은 여전히 별도의 작은 커널로 남아 있습니다. 가중치가 있는 경우, 가변 배치(variable batched), AMD, 전치 끌어올리기(transpose-hoist) 같은 다른 구성에서는 표준 검증으로 대체(fallback)합니다. 이 옵션은 TorchRec을 통해 노출되며 기본값은 꺼져 있습니다.
+독립(standalone) 경로는 Triton 순전파 전에 업데이트된 CUDA 검증 단계를 사용합니다. B200에서 이 방식은 여러 워크로드에 걸쳐 범위 검사(bounds-check) 부분에서 최대 1.24배의 속도 향상을 얻습니다. `fused_bounds_check`를 켜면, 조건을 만족하는 커널이 잘못된 입력 텐서를 검증하고 바로잡습니다. 오프셋 검증과 수정은 여전히 별도의 작은 커널로 남아 있습니다. 가중치가 있는 경우, 가변 배치(variable batched), AMD, 전치 끌어올리기(transpose-hoist) 같은 다른 구성에서는 표준 검증으로 대체(fallback)합니다. 이 옵션은 TorchRec을 통해 노출되며 기본값은 꺼져 있습니다.
 > The standalone path uses an updated CUDA validation step before the Triton forward pass. On B200, this achieves up to 1.24x speedup on the bounds-check component across workloads. When `fused_bounds_check` is enabled, the eligible kernel validates and repairs invalid input tensors. Offset validation and repair remain a separate small kernel. Other configurations, such as weighted, variable batched, AMD, and transpose-hoist cases, fall back to standard validation. The option is exposed through TorchRec and defaults off.
 
 ### 순전파 상태 재사용과 전처리 / Forward-state reuse and preprocessing
@@ -78,9 +77,9 @@ TBE 역전파의 핵심 로직은 다음과 같습니다. 배치 안 어디에�
 역전파
 
 - 입력: 순전파 출력과 출력 변화도(output.backward(grads))
-- 목표: weights.grad를 계산하고 가중치를 업데이트합니다
+- 목표: weights.grad를 계산하고 가중치를 업데이트합니다.
     - 변화도 계산: 각 인덱스 "id"에 대해, "id"를 포함한 임베딩 백들에서 온 출력 변화도를 모두 합산합니다. (TxB=4.2M, B=128K일 때 인덱스 통계는 전체/중복 제거 후/최고 빈도 = 83M/3M/125K 정도가 될 수 있습니다)
-    - 가중치 업데이트: weight = weight – grad \* LR 처럼 간단합니다
+    - 가중치 업데이트: weight = weight – grad \* LR 처럼 간단합니다.
 - TBE 역전파에는 텐서 코어 연산이 없지만, 데이터 이동과 리덕션(reduction)이 많고 부하 불균형(load imbalance) 문제를 겪습니다.
 
 > Backward-pass
@@ -92,7 +91,7 @@ TBE 역전파의 핵심 로직은 다음과 같습니다. 배치 안 어디에�
 
 ![출력 변화도와 임베딩 변화도의 형태 / Output grad and embedding grad shapes](/assets/blog/2026-10-06-modernizing-table-batched-embeddings-with-fbtriton/Screenshot-2026-10-06-at-3.03.34-PM.png){:style="width:100%"}
 
-`transpose_embedding_input`은 배치를 런(run)으로 뒤집습니다. 런은 고유한 행 하나와 그 행에 접근한 샘플들을 짝지은 것입니다. 이 연산은 순전파로 끌어올려(hoist) 역전파의 임계 경로(critical path)에서 빠집니다.
+`transpose_embedding_input`은 배치를 행 기준의 런(run)으로 재구성(invert)합니다. 런은 고유한 행 하나와 그 행에 접근한 샘플들을 짝지은 것입니다. 이 연산은 순전파로 끌어올려져(hoist) 역전파의 임계 경로(critical path)에서 빠집니다.
 > `transpose_embedding_input` inverts the batch into runs: one unique row paired with the samples that touched it. This operation is hoisted into the forward pass, off the backward critical path.
 
 ![인덱스 전치와 런 길이 인코딩 / Index transpose and run-length encoding](/assets/blog/2026-10-06-modernizing-table-batched-embeddings-with-fbtriton/4-1.png){:style="width:100%"}
@@ -123,12 +122,12 @@ TBE 역전파의 핵심 로직은 다음과 같습니다. 배치 안 어디에�
 **해결 1.1: 긴 런 나누기.** 임계값 이상인 런은 split-K 방식처럼 256개 조회 단위의 고정 청크로 나뉩니다. 2백만 조회짜리 런은 대략 8천 개의 하위 프로그램이 되므로, 한 행의 작업만으로도 머신 전체를 채울 수 있습니다.
 > **Solution 1.1: split long runs.** Runs at or above the threshold become fixed 256-lookup chunks, split-K style. A two-million-lookup run turns into roughly eight thousand sub-programs, enough to fill the machine from one row’s work.
 
-**해결 1.2:** [**CLC**](https://docs.nvidia.com/cutlass/media/docs/cpp/blackwell_cluster_launch_control.html#blackwell-warp-specialized-persistent-kernel) **(**[**TLX Blackwell**](https://github.com/facebookexperimental/triton/pull/516)**)** 커널은 한 번 시작되면 계속 상주(persist)하면서, 현재 'run\_id'를 마친 뒤 '비어 있는' run\_id를 계속 가져옵니다(steal). 작업을 가져오는 데 성공하면 같은 블록에서 처리하고, 실패하면 커널이 종료됩니다. 이제 부하 불균형 문제를 해결하려고 run\_id 처리를 빈도에 따라 둘로 나누는 식의 소프트웨어 기반 해법을 쓸 필요가 없습니다. 대신 CLC가 하드웨어 기반 해법을 제공합니다.
+**해결 1.2:** [**CLC**](https://docs.nvidia.com/cutlass/latest/media/docs/cpp/blackwell_cluster_launch_control.html#blackwell-warp-specialized-persistent-kernel) **(**[**TLX Blackwell**](https://github.com/facebookexperimental/triton/pull/516)**)**. 커널은 한 번 시작되면 계속 상주(persist)하면서, 현재 'run\_id'를 마친 뒤 아직 맡은 프로그램이 없는(free) run\_id를 계속 가져옵니다(steal). 작업을 가져오는 데 성공하면 같은 블록에서 처리하고, 실패하면 커널이 종료됩니다. 이제 부하 불균형 문제를 해결하려고 run\_id 처리를 빈도에 따라 둘로 나누는 식의 소프트웨어 기반 해법을 쓸 필요가 없습니다. 대신 CLC가 하드웨어 기반 해법을 제공합니다.
 > **Solution 1.2:** [**CLC**](https://docs.nvidia.com/cutlass/media/docs/cpp/blackwell_cluster_launch_control.html#blackwell-warp-specialized-persistent-kernel) **(**[**TLX Blackwell**](https://github.com/facebookexperimental/triton/pull/516)**)** A kernel will persist once started initially and keep stealing ‘free’ run\_id after finishing the current ‘run\_id’. If the kernel steals a workload successfully, it will process it in the same block. Otherwise, the kernel exits. To address the load imbalance issues, we no longer need a software-based solution like bifurcating run\_id processing by frequency. Instead CLC provides a hardware-based solution.
 
 ### 문제 2. 수집 폭에 따라 레지스터 사용량이 급격히 늘어난다 / Problem 2. the gather width is a register cliff
 
-버퍼에 담긴 각 행은 `BLOCK_SIZE`개의 *64비트 주소*를 살아 있는(live) 상태로 유지합니다. `dout_row_start_ptr[:, None] + col_offsets[None, :]`가 포인터 타일 전체를 실체화(materialize)하기 때문입니다. 비용이 `width × BLOCK_SIZE`이므로, 어떤 행 폭에 맞춰 튜닝한 폭은 다른 행 폭에서는 맞지 않습니다.
+버퍼에 담긴 각 행은 `BLOCK_SIZE`개의 *64비트 주소*를 살아 있는(live) 상태로 유지합니다. `dout_row_start_ptr[:, None] + col_offsets[None, :]`가 포인터 타일 전체를 실체화(materialize)하기 때문입니다. 비용이 `width × BLOCK_SIZE`이므로, 어떤 행 폭에 맞춰 튜닝한 수집 폭은 다른 행 폭에서는 맞지 않습니다.
 > Each buffered row keeps `BLOCK_SIZE` *64-bit addresses* live, because `dout_row_start_ptr[:, None] + col_offsets[None, :]` materializes a whole pointer tile. Cost is `width × BLOCK_SIZE`, so a width tuned at one row width is wrong at another.
 
 **해결: 모든 단계(tier)에서 대상별로 구성하는 폭.** B200에서 측정한 결과입니다:
@@ -182,7 +181,7 @@ if remaining == 1:
     ...  # 마지막 하위 프로그램이 옵티마이저를 적용하고 저장
 ```
 
-정확성의 근거는 순서입니다. 펜스는 카운트다운이 감소하기 전에 각 부분 결과가 디바이스 전체에 보이게 만듭니다. 그래서 remaining == 1을 본 프로그램은 완전한 합을 읽습니다. 펜스가 없으면 다른 프로그램의 atomic\_add가 아직 진행 중일 때 어떤 프로그램이 카운트다운을 먼저 차지할 수 있고, 이는 드러나지 않는(silent) 수치 오류가 됩니다.
+정확성의 근거는 순서입니다. 펜스는 카운트다운이 감소하기 전에 각 부분 결과가 디바이스 전체에 보이게 만듭니다. 그래서 remaining == 1을 본 프로그램은 완전한 합을 읽습니다. 펜스가 없으면 다른 프로그램의 atomic\_add가 아직 진행 중일 때 어떤 프로그램이 remaining == 1을 보고 마지막 프로그램으로 판정될 수 있고, 이는 드러나지 않는(silent) 수치 오류가 됩니다.
 > The ordering is the correctness argument: the fence makes each partial visible device-wide before the countdown decrements, so the program that sees remaining == 1 reads a complete sum. Without it one could win the countdown while another’s atomic\_add was in flight, a silent numerical error.
 
 ### 문제 6. 부분 결과 병합은 행 전체에 걸친 원자적 연산이다 / Problem 6. merging partials is a row-wide atomic
@@ -214,12 +213,12 @@ GB200에서 307개 샤드 구성(서로 다른 형태 283개), 정확한 행 단
 
 ![두 구현이 전략을 바꾸는 지점 / Where the two implementations switch strategy](/assets/blog/2026-10-06-modernizing-table-batched-embeddings-with-fbtriton/7.png){:style="width:100%"}
 
-**속도 향상은 더 나은 메모리 처리량에서 나옵니다.** 이 구간 깊숙한 곳에서 Triton은 패스 전체에서 같은 양의 DRAM 바이트를 옮기고(0.91배) 로드 요청은 29% 더 많이 발행하면서도 4.3배 빠르게 실행됩니다. Nsight Compute를 보면 차이가 어디서 나는지 알 수 있습니다. 이 형태를 맡는 CUDA 커널은 678 GB/s를 달성하는 반면, Triton 커널은 같은 점유율에서 3,948 GB/s(5.8배)를 달성합니다. SL = 32 바로 위에서는 CTA 전체 동기화 비용을 분산(amortize)할 만큼의 작업이 없고, Triton 경로에는 협력(cooperation) 자체가 없습니다.
+**속도 향상은 더 나은 메모리 처리량에서 나옵니다.** 이 구간의 한가운데에서 Triton은 패스 전체에서 같은 양의 DRAM 바이트를 옮기고(0.91배) 로드 요청은 29% 더 많이 발행하면서도 4.3배 빠르게 실행됩니다. Nsight Compute를 보면 차이가 어디서 나는지 알 수 있습니다. 이 형태를 맡는 CUDA 커널은 678 GB/s를 달성하는 반면, Triton 커널은 같은 점유율에서 3,948 GB/s(5.8배)를 달성합니다. SL = 32 바로 위에서는 CTA 전체 동기화 비용을 분산(amortize)할 만큼의 작업이 없고, Triton 경로에는 협력(cooperation) 자체가 없습니다.
 > **The speedup is from better memory throughputput.** Deep in that band Triton runs 4.3x faster while moving the same DRAM bytes across the pass (0.91x) and issuing 29% more load requests. Nsight Compute shows where the difference lives: the CUDA kernel carrying this shape achieves 678 GB/s, versus 3,948 GB/s for the Triton kernel (5.8x) at identical occupancy. Just above SL = 32 there is nothing to amortize CTA-wide synchronization against, and Triton’s path has no cooperation at all.
 
 ![Nsight Compute: 비슷한 바이트, 5.8배의 달성 대역폭 / Nsight Compute: comparable bytes, 5.8x the achieved bandwidth](/assets/blog/2026-10-06-modernizing-table-batched-embeddings-with-fbtriton/8.png){:style="width:100%"}
 
-성과는 구성 값에서 나왔습니다. 2절의 모든 수정은 구성 변경으로 노출됩니다. 템플릿으로 생성하는 CUDA에서 전환 지점이나 수집 폭을 옮기려면, 어떤 커널이 무엇을 처리할지부터 구조를 다시 짜야 합니다.
+성과는 구성 값에서 나왔습니다. 2절의 모든 수정은 구성 변경으로 노출됩니다. 템플릿으로 생성하는 CUDA에서 전환 지점이나 수집 폭을 바꾸려면, 어떤 커널이 무엇을 처리할지부터 구조를 다시 짜야 합니다.
 > The wins came from config values. Every fix in Section 2 is exposed as a config change. Moving an escalation point or gather width in template-generated CUDA means restructuring which kernel handles what.
 
 **Triton이 여전히 지는 곳.** 작업이 모두 길이 4 미만의 런에 있는 형태는 순수한 의존 로드 지연(dependent-load latency) 때문에 동등 수준(parity)에 못 미칩니다. CUDA의 행당 워프(warp-per-row) 방식이 런별 메타데이터 비용을 더 잘 분산합니다. 이런 형태는 307개 샤드 중 11개이고, 각각 약 1밀리초 미만입니다. SL = 256을 넘는 형태는 앞서지 않고 동등한 수준입니다. 이런 형태가 실제 워크로드에서 병목이 되면 더 투자하겠습니다.
