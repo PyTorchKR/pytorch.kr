@@ -21,7 +21,7 @@ org_title: "Meta and NVIDIA Accelerate a Muse Spark Open Pretraining Workload 4�
 org_link: https://pytorch.org/blog/meta-and-nvidia-accelerate-a-muse-spark-open-pretraining-workload-4x-on-vera-rubin-nvl72-with-torchtitan/
 ---
 
-Meta의 PyTorch 팀과 NVIDIA는 오픈소스이자 PyTorch 네이티브 학습 플랫폼인 TorchTitan을 사용해, Muse Spark Open 사전 학습(pretraining)을 본뜬 워크로드를 NVIDIA Vera Rubin NVL72에서 초기 NVIDIA GB300 NVL72 기준선 대비 4배 빠르게 실행했습니다. 이 결과는 개방형 AI를 발전시키는 데 무엇이 필요한지 보여 줍니다. 바로 개방형 모델, 개발자가 들여다보고 확장할 수 있는 학습 소프트웨어, 그리고 오늘날 모델 규모에 맞춰 만든 시스템입니다.
+Meta의 PyTorch 팀과 NVIDIA는 오픈소스이자 PyTorch 네이티브 학습 플랫폼인 TorchTitan을 사용해, Muse Spark Open 사전 학습(pretraining)을 본뜬 워크로드를 NVIDIA Vera Rubin NVL72에서 초기 NVIDIA GB300 NVL72 기준선(baseline) 대비 4배 빠르게 실행했습니다. 이 결과는 개방형 AI를 발전시키는 데 무엇이 필요한지 보여 줍니다. 바로 개방형 모델, 개발자가 들여다보고 확장할 수 있는 학습 소프트웨어, 그리고 오늘날 모델 규모에 맞춰 만든 시스템입니다.
 > Meta’s PyTorch team and NVIDIA sped up a workload modeled on Muse Spark Open pretraining by 4x on NVIDIA Vera Rubin NVL72 versus an initial NVIDIA GB300 NVL72 baseline, with TorchTitan, the open source, PyTorch-native training platform. The result reflects what advancing open AI takes: open models, training software developers can inspect and extend, and systems built for the scale of today’s models.
 
 이번 결과는 Meta가 정식 출시 전에 먼저 제공받아(early-access) 구축하고 있는 Vera Rubin NVL72 시스템에서 측정했습니다. 여기에는 하드웨어와 소프트웨어의 긴밀한 공동 설계(co-design)가 반영되어 있습니다. 랙 규모(rack-scale)의 NVL72는 전문가 혼합(mixture-of-experts, MoE) 모델의 학습과 배포를 위해 만들어졌습니다. 두 팀의 엔지니어들은 이 아키텍처를 최대한 활용하도록 TorchTitan을 이번 Muse Spark Open 사전 학습 워크로드에 맞춰 함께 최적화했습니다.
@@ -90,7 +90,7 @@ Vera Rubin NVL72 랙 하나에서 TorchTitan은 Muse Spark Open 학습 시 GPU�
 
 ![BF16 성능 / BF16 performance](/assets/blog/2026-12-10-meta-and-nvidia-accelerate-a-muse-spark-open-pretraining-workload-4x-on-vera-rubin-nvl72-with-torchtitan/bf16_nvidia.png){:style="width:100%"}
 
-아직 초기 결과이며, 소프트웨어 최적화를 계속하면서 성능은 더 좋아질 것입니다.
+아직 초기 결과이며, 지금도 진행 중인 소프트웨어 최적화로 성능은 계속 좋아질 것입니다.
 > These are early results, and ongoing software optimization will continue to improve performance.
 
 Dist-MoE 마이크로벤치마크 결과도 함께 소개합니다. 이 결과는 Vera Rubin이 연산, 메모리, 통신 모두에서 GB300보다 앞선다는 점을 보여 줍니다. 설정은 전문가 너비(expert width) 6,144 · 균형 라우팅 · GPU당 토큰 2,048개입니다.
