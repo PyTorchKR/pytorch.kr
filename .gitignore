@@ -1,4 +1,6 @@
 .DS_Store
+.claude/
+.codex/
 /node_modules
 /yarn-error.log
 /vendor
