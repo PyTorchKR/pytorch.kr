@@ -41,7 +41,7 @@ Meta의 PyTorch 엔지니어링 디렉터인 Jana van Greunen은 "TorchTitan은 
 4배의 속도 향상은 하드웨어와 소프트웨어를 함께 설계한 결과입니다. NVIDIA GB300 NVL72에서 측정한 초기 MXFP8 베이스라인에서 출발해, TorchTitan을 Muse Spark Open에 맞춰 함께 최적화하자 GB300 NVL72만으로도 처리량이 2배가 되었습니다. 여기에 Vera Rubin NVL72에서 추가로 최적화해 처리량이 다시 2배가 되었고, 합쳐서 4배가 되었습니다.
 > The 4x speedup comes from hardware and software co-design. Starting from our initial MXFP8 baseline on NVIDIA GB300 NVL72, co-optimizing TorchTitan for Muse Spark Open doubled throughput on GB300 NVL72 alone. Further optimizations on Vera Rubin NVL72 added another 2x, for a combined 4x.
 
-NVIDIA GB300 NVL72와 Vera Rubin NVL72는 모두 전문가 혼합 모델을 위해 설계되었습니다. 두 시스템은 빠른 저정밀도(low-precision) 연산과 고대역폭 NVLink 연결을 함께 갖추고 있으며, MoE 학습에는 이 두 가지가 모두 필요합니다. 각 토큰이 고른 전문가(expert)의 연산을 효율적으로 처리하는 능력과, 여러 GPU에 흩어진 전문가 사이로 토큰을 빠르게 옮기는 능력입니다. TorchTitan은 이 두 가지를 모두 최대한 활용하도록 Muse Spark Open에 맞춰 함께 최적화되었습니다.
+NVIDIA GB300 NVL72와 Vera Rubin NVL72는 모두 전문가 혼합 모델을 위해 설계되었습니다. 두 시스템은 빠른 저정밀도(low-precision) 연산과 고대역폭 NVLink 연결을 함께 갖추고 있으며, MoE 학습에는 이 두 가지가 모두 필요합니다. 토큰마다 선택된 전문가(expert)의 연산을 효율적으로 처리하는 능력과, 여러 GPU에 흩어진 전문가 사이로 토큰을 빠르게 옮기는 능력입니다. TorchTitan은 이 두 가지를 모두 최대한 활용하도록 Muse Spark Open에 맞춰 함께 최적화되었습니다.
 > NVIDIA GB300 NVL72 and Vera Rubin NVL72 are both designed for mixture-of-experts models. They pair fast low-precision compute with high-bandwidth NVLink connectivity, and MoE training needs both: efficient compute for each token’s selected experts, and fast token movement between experts spread across GPUs. TorchTitan was co-optimized for Muse Spark Open to make full use of both.
 
 ### NVIDIA Vera Rubin NVL72
